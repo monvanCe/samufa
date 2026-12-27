@@ -1,0 +1,8 @@
+---
+description: PixiJS kuralları
+globs: src/**/*.ts
+alwaysApply: false
+---
+- Tek Application ve tek ticker; sahne kurulumu src/app içinde.
+- Yok edilen nesneler destroy() edilir; döngü içinde yeni Graphics/Texture üretme.
+- Çizim (Pixi) ile oyun mantığı ayrı tutulur; mantık Pixi'ye bağımlı olmaz.

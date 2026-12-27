@@ -1,0 +1,8 @@
+---
+description: Test kuralları
+globs: **/*.test.ts
+alwaysApply: false
+---
+- Vitest; test dosyası kaynakla yan yana (*.test.ts).
+- Saf mantığı test et; deterministik tohum kullan; zamana/gerçek rastgeleye bağlı test yazma.
+- Hata düzeltmesi önce başarısız test ile başlar.

@@ -1,0 +1,11 @@
+dist
+coverage
+prototype
+docs
+package-lock.json
+test-results
+playwright-report
+.cursor
+*.md
+index.html
+.github

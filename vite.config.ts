@@ -1,2 +1,13 @@
-import { defineConfig } from "vite";
-export default defineConfig({ test: { include: ["src/**/*.test.ts"] } } as never);
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  test: {
+    include: ["src/**/*.test.ts"],
+    coverage: {
+      provider: "v8",
+      include: ["src/shared/**", "src/features/**"],
+      exclude: ["**/index.ts", "**/*.test.ts"],
+      thresholds: { lines: 80, functions: 80, statements: 80, branches: 70 },
+    },
+  },
+});

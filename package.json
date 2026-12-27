@@ -6,14 +6,32 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "knip": "knip",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "smoke": "playwright test",
+    "codemap": "node scripts/codemap.mjs",
+    "verify": "npm run typecheck && npm run lint && npm run format:check && npm run knip && npm run test:coverage && npm run build",
+    "prepare": "lefthook install || true"
   },
   "dependencies": {
     "pixi.js": "^8.24.0"
   },
   "devDependencies": {
-    "typescript": "^7.1.2",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "knip": "^6.59.0",
+    "lefthook": "^2.3.3",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.77.0",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
   }
