@@ -10,3 +10,6 @@
 - CI (tip, lint, test) ve `main` için "CI geçmeden birleşmesin" kuralı
 - Kod haritası / bağımlılık analizi aracı (Graphify vb. seçenekler karşılaştırılacak)
 - Bu süreci taşınabilir kılan ayrı şablon repo
+
+## Ajan tetikleme
+Görev kartı bir issue olarak açılır ve `agent` etiketi eklenince `dispatch-cursor-agent` iş akışı Cursor bulut ajanını başlatır. API anahtarı repo sırrıdır (`CURSOR_API_KEY`), kodda yer almaz. Ajan PR'ı kendisi açar; inceleme ve birleştirme direktördedir.

@@ -1,0 +1,31 @@
+name: dispatch-cursor-agent
+on:
+  issues:
+    types: [labeled]
+permissions:
+  issues: write
+jobs:
+  dispatch:
+    if: github.event.label.name == 'agent'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Launch Cursor cloud agent
+        env:
+          CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ github.event.issue.title }}
+          BODY: ${{ github.event.issue.body }}
+          NUM: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          PROMPT=$(printf 'Önce AGENTS.md ve docs/ dosyalarını oku. Görev kartı (issue #%s):\n\n# %s\n\n%s\n\nKurallara uy, küçük bir PR aç. PR açıklamasına "Closes #%s" yaz.' "$NUM" "$TITLE" "$BODY" "$NUM")
+          PAYLOAD=$(jq -n --arg p "$PROMPT" --arg u "https://github.com/$REPO" '{prompt:{text:$p},repos:[{url:$u,startingRef:"main"}],autoCreatePR:true}')
+          RESP=$(curl -sS -w '\n%{http_code}' -u "$CURSOR_API_KEY:" -H 'Content-Type: application/json' -d "$PAYLOAD" https://api.cursor.com/v1/agents)
+          CODE=$(echo "$RESP" | tail -n1); JSON=$(echo "$RESP" | sed '$d')
+          if [ "$CODE" -ge 200 ] && [ "$CODE" -lt 300 ]; then
+            URL=$(echo "$JSON" | jq -r '.agent.url // .url // empty')
+            gh issue comment "$NUM" --repo "$REPO" --body "Cursor ajanı başlatıldı: $URL"
+          else
+            gh issue comment "$NUM" --repo "$REPO" --body "Cursor ajanı başlatılamadı (HTTP $CODE): $(echo "$JSON" | head -c 400)"
+            exit 1
+          fi
