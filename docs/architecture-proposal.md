@@ -1,4 +1,4 @@
-# Mimari TASLAĞI (onay bekliyor, uygulanmadı)
+# Mimari (KABUL EDİLDİ — Ömer onayladı)
 
 Hedef: PixiJS (WebGL) ile karakter ve hamle editörü + dövüş oyunu. Mevcut canvas prototipi `prototype/` altında referanstır.
 
@@ -18,7 +18,7 @@ public/assets/
 ```
 Kural: bir feature başka bir feature'ın iç dosyalarına değil yalnızca `index.ts` dışa aktarımlarına bağlanır.
 
-## Açık kararlar (Ömer'e sorulacak)
-- Dil/araç: TypeScript + Vite önerilir. Onay?
-- Hamle verisi: JSON şeması + editör çıktısı. Onay?
-- Test: Vitest. Onay?
+## Kabul edilen kararlar
+- Dil/araç: TypeScript + Vite önerilir. Kabul edildi.
+- Hamle verisi: JSON şeması + editör çıktısı. Kabul edildi.
+- Test: Vitest. Kabul edildi.
