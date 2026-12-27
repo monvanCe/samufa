@@ -1,0 +1,9 @@
+---
+description: Samufa çekirdek kuralları
+alwaysApply: true
+---
+- Önce `AGENTS.md` ve ilgili görev kartını oku.
+- Kapsam dışına çıkma; mimari karar gerekiyorsa PR'a soru olarak yaz.
+- Feature klasörleri arası bağımlılık yalnızca `index.ts` üzerinden.
+- Sır/anahtar commit etme.
+- Küçük, odaklı PR aç.
