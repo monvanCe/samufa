@@ -15,7 +15,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           REPO="${{ github.repository }}"
-          OWNER="${REPO%%/*}"
           DELETED=""; SKIPPED=""
           while IFS= read -r branch; do
             case "$branch" in main|smoke-shots) continue ;; esac
@@ -24,7 +23,7 @@ jobs:
               SKIPPED="${SKIPPED}\n- \`$branch\`: ref okunamadı"
               continue
             }
-            PR_JSON=$(gh pr list --repo "$REPO" --state merged --head "$OWNER:$branch" --json headRefOid,number --limit 1 -q '.[0]')
+            PR_JSON=$(gh pr list --repo "$REPO" --state merged --head "$branch" --json headRefOid,number --limit 1 -q '.[0]')
             if [ -z "$PR_JSON" ] || [ "$PR_JSON" = "null" ]; then
               SKIPPED="${SKIPPED}\n- \`$branch\`: birleştirilmiş PR yok"
               continue
