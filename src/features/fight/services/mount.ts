@@ -1,4 +1,5 @@
 import { createFixedStepper } from "@app-shared/utils";
+import { combineMove } from "./combine-move";
 import { createFight } from "./fight";
 import { createInitialState } from "./rules";
 
@@ -34,7 +35,7 @@ function createDefaultSlice(): CentralState.FightSlice {
   const summary = summaryFromFight(initial);
   return {
     ...summary,
-    input: { move: 0, attack: false },
+    input: { moveKeyboard: 0, movePointer: 0, attack: false },
     reload: false,
   };
 }
@@ -63,7 +64,7 @@ export function mountFight(centralState: CentralState.API, seed: number): Fight.
     }
 
     const input: Fight.Input = {
-      move: slice.input.move,
+      move: combineMove(slice.input.moveKeyboard, slice.input.movePointer),
       attack: slice.input.attack,
     };
     if (slice.input.attack) {
@@ -80,7 +81,11 @@ export function mountFight(centralState: CentralState.API, seed: number): Fight.
     centralState.setState({
       fight: {
         ...nextSummary,
-        input: { move: slice.input.move, attack: slice.input.attack },
+        input: {
+          moveKeyboard: slice.input.moveKeyboard,
+          movePointer: slice.input.movePointer,
+          attack: slice.input.attack,
+        },
         reload: slice.reload,
       },
     });
@@ -93,6 +98,10 @@ export function mountFight(centralState: CentralState.API, seed: number): Fight.
 
     destroy(): void {
       centralState.setState({ fight: undefined });
+    },
+
+    getState(): Fight.State {
+      return fight.getState();
     },
   };
 }

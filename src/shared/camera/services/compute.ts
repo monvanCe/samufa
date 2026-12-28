@@ -1,0 +1,50 @@
+import { clamp, lerp } from "@app-shared/utils";
+
+const INITIAL: Camera.State = { centerX: 5, centerY: -70, zoom: 1, rotation: 0 };
+
+/** İki dövüşçünün kenarındaki gövde, kılıç ve boşluk payı (dünya birimi). */
+const FIT_PAD_UNITS = 2.2;
+
+/** Gövde ölçeği ekran yüksekliğinin bu oranını aşmaz (tasarım pikseli başına). */
+const MAX_SCALE_PER_HEIGHT = 0.0022;
+
+const MIN_ZOOM = 0.25;
+
+export function initialFightCamera(): Camera.State {
+  return { ...INITIAL };
+}
+
+/** Kadraja sığan en büyük gövde ölçeği; dar ekranda genişlik, alçak ekranda yükseklik sınırlar. */
+export function fitFightZoom(
+  viewWidth: number,
+  viewHeight: number,
+  gapWorld: number,
+  pxPerUnit: number,
+): number {
+  const byWidth = viewWidth / ((gapWorld + FIT_PAD_UNITS) * pxPerUnit);
+  const byHeight = viewHeight * MAX_SCALE_PER_HEIGHT;
+  return Math.max(MIN_ZOOM, Math.min(byWidth, byHeight));
+}
+
+/** İki dövüşçüyü kadrajda tutan yumuşak takip ve yakınlaşma. */
+export function computeFightCamera(input: Camera.Input): Camera.State {
+  const gapWorld = Math.abs(input.botX - input.playerX);
+  const midX = (input.playerX + input.botX) / 2;
+  const k = 1 - 0.06 ** (input.dt * 60);
+  const targetZoom = fitFightZoom(input.viewWidth, input.viewHeight, gapWorld, input.pxPerUnit);
+  const sway = Math.sin(performance.now() / 900) * 0.04;
+  const targetX = midX + sway;
+  const targetY = -70;
+  const targetRot = clamp((input.prev.centerX - midX) * 0.0006, -0.02, 0.02);
+  return {
+    centerX: lerp(input.prev.centerX, targetX, k),
+    centerY: lerp(input.prev.centerY, targetY, k),
+    zoom: lerp(input.prev.zoom, targetZoom, k * 1.4),
+    rotation: lerp(input.prev.rotation, targetRot, k),
+  };
+}
+
+/** Dünya birimini ekran pikseline çevirir. */
+export function worldUnitScale(zoom: number, pxPerUnit: number): number {
+  return zoom * pxPerUnit;
+}

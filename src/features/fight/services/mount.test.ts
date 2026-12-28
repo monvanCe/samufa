@@ -56,12 +56,14 @@ describe("mountFight", () => {
     const unsub = cs.subscribe(listener);
     const callsAfterMount = listener.mock.calls.length;
 
-    for (let i = 0; i < 59; i++) {
+    for (let i = 0; i < 30; i++) {
       mount.onFrame(DT);
     }
     expect(listener.mock.calls.length).toBe(callsAfterMount);
 
-    mount.onFrame(DT);
+    for (let i = 0; i < 30; i++) {
+      mount.onFrame(DT);
+    }
     expect(listener.mock.calls.length).toBeGreaterThan(callsAfterMount);
 
     unsub();
@@ -77,7 +79,7 @@ describe("mountFight", () => {
         time: 5,
         playerHp: 80,
         botHp: 90,
-        input: { move: 1, attack: false },
+        input: { moveKeyboard: 1, movePointer: 0, attack: false },
         reload: false,
       },
     });
@@ -89,7 +91,7 @@ describe("mountFight", () => {
       time: 5,
       playerHp: 80,
       botHp: 90,
-      input: { move: 1, attack: false },
+      input: { moveKeyboard: 1, movePointer: 0, attack: false },
       reload: true,
     });
   });

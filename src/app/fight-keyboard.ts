@@ -44,7 +44,7 @@ export function attachFightKeyboard(
   const pressed = new Set<string>();
 
   function publishMove(): void {
-    patchFight(centralState, { input: { move: computeMove(pressed) } });
+    patchFight(centralState, { input: { moveKeyboard: computeMove(pressed) } });
   }
 
   function onKeyDown(event: Event): void {

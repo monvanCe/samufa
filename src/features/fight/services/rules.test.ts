@@ -38,17 +38,60 @@ describe("advance", () => {
   });
 
   it("menzil dışında hasar vermez", () => {
-    expect(run(facing(1.7), 60, { player: 0 }).bot.hp).toBe(TUNING.maxHp);
+    expect(run(facing(TUNING.reach + 0.1), 60, { player: 0 }).bot.hp).toBe(TUNING.maxHp);
+  });
+
+  it("menzil sınırında (reach) vurur", () => {
+    expect(run(facing(TUNING.reach), 60, { player: 0 }).bot.hp).toBe(TUNING.maxHp - TUNING.damage);
   });
 
   it("saldırı attack, recover, idle sırasını izler", () => {
     const phases = new Set<Fight.Phase>();
     let state = run(facing(3), 1, { player: 0 });
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 120; i++) {
       phases.add(state.player.phase);
       state = run(state, 1, {});
     }
     expect([...phases]).toEqual(["attack", "recover", "idle"]);
+  });
+
+  /** Verilen fazda kalınan süre (saniye). */
+  function phaseSeconds(start: Fight.State, side: Fight.Side, phase: Fight.Phase): number {
+    let state = start;
+    let steps = 0;
+    for (let i = 0; i < 300; i++) {
+      state = advance(state, { player: NONE, bot: NONE }, DT);
+      if (state[side].phase === phase) steps++;
+      else if (steps > 0) break;
+    }
+    return steps * DT;
+  }
+
+  it("boşa giden saldırı uzun toparlanır, isabet eden normal toparlanır", () => {
+    const whiff = run(facing(TUNING.reach + 0.5), 25, { player: 0 });
+    expect(whiff.player.phase).toBe("attack");
+    expect(whiff.player.whiffed).toBe(true);
+    const afterAttack = run(whiff, 5, {});
+    expect(afterAttack.player).toMatchObject({ phase: "recover", whiffed: true });
+    expect(phaseSeconds(afterAttack, "player", "recover")).toBeGreaterThanOrEqual(
+      TUNING.whiffRecoverDuration - 0.1,
+    );
+
+    const connect = run(facing(1.5), 25, { player: 0 });
+    expect(connect.player.whiffed).toBe(false);
+    const connected = run(connect, 5, {});
+    expect(connected.player).toMatchObject({ phase: "recover", whiffed: false });
+    expect(phaseSeconds(connected, "player", "recover")).toBeLessThan(TUNING.recoverDuration + 0.1);
+  });
+
+  it("vurulan taraf, saldırgandan daha uzun süre hit fazında kalır", () => {
+    const hit = run(facing(1.5), 16, { player: 0 });
+    expect(hit.bot.phase).toBe("hit");
+    expect(hit.bot.hp).toBe(TUNING.maxHp - TUNING.damage);
+    expect(phaseSeconds(hit, "bot", "hit")).toBeGreaterThanOrEqual(TUNING.hitStunDuration - 0.05);
+    expect(TUNING.hitStunDuration).toBeGreaterThan(
+      TUNING.attackDuration - TUNING.hitTime + TUNING.recoverDuration,
+    );
   });
 
   it.each([0, 7])("pencere içinde (%i adım fark) çarpışır, hasar yok, geri iter", (delay) => {
@@ -71,9 +114,10 @@ describe("advance", () => {
     expect(end[early].hp).toBe(TUNING.maxHp);
   });
 
-  it("dört isabette ölüm; bittikten sonra durum değişmez", () => {
+  it("canı bitiren isabette ölüm; bittikten sonra durum değişmez", () => {
+    const hitsToKill = Math.ceil(TUNING.maxHp / TUNING.damage);
     let state = facing(1.5);
-    for (let i = 0; i < 3; i++) state = run(state, 60, { player: 0 });
+    for (let i = 0; i < hitsToKill - 1; i++) state = run(state, 60, { player: 0 });
     expect(state.status).toBe("fighting");
     state = run(state, 60, { player: 0 });
     expect(state).toMatchObject({ status: "over", winner: "player" });
