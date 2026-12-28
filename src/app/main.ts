@@ -1,6 +1,20 @@
 import { Application } from "pixi.js";
 import "@app-shared/central-state";
+import { mountFight } from "@features/fight";
+import { attachFightKeyboard } from "./fight-keyboard";
 
 const app = new Application();
 await app.init({ resizeTo: window, background: "#07080f", antialias: true });
 document.body.appendChild(app.canvas);
+
+const fightMount = mountFight(window.centralState, 1);
+const detachKeyboard = attachFightKeyboard(window.centralState);
+
+app.ticker.add((ticker) => {
+  fightMount.onFrame(ticker.deltaMS / 1000);
+});
+
+window.addEventListener("beforeunload", () => {
+  detachKeyboard();
+  fightMount.destroy();
+});
