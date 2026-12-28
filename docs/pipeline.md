@@ -16,6 +16,9 @@ Görev kartı bir issue olarak açılır ve `agent` etiketi eklenince `dispatch-
 
 CI: `ci.yml` (tip, lint, format, knip, kapsama, build) her PR'da ve `main` push'unda. `cursor/**` dallarında `flow.yml` bot commit'i attıktan sonra aynı işte `npm run verify` çalışır; sonuç yeni commit SHA'sına `ci` adlı commit status olarak yazılır (PR'da görünür). Smoke: `smoke.yml` gece, `main` push'u, elle veya `smoke` etiketiyle; ekran görüntüleri `smoke-shots` dalına yazılır. Yerel kod haritası: `npm run codemap`.
 
+## GitHub Pages yayını
+`pages.yml` yalnızca `main` push'u veya elle tetiklenince çalışır; PR ve `cursor/**` dallarında yayın yapılmaz. Derleme CI ile aynı Node 22 ve `npm ci` kullanır; `npm run build -- --base=/samufa/` ile site `/samufa/` alt yolunda paketlenir (`dist` yüklenir). Yayın adresi deploy adımının çıktısındadır (hedef: `https://monvance.github.io/samufa/`). Repo ayarında GitHub Pages kaynağı bu iş akışına verilmelidir; etkinleştirme repo sahibinin işidir.
+
 ## Roller (etiket = rol)
 Roller `.cursor/roles.json` dosyasında tanımlıdır (model, mod, PR davranışı, talimat öneki). Issue'ya veya PR'a etiket eklenince `dispatch-cursor-agent` ilgili rolle ajanı başlatır:
 `agent:plan` (plan modu, kod yok) · `agent:build` / `agent` (uygulayıcı, PR açar) · `agent:test` (yalnızca test) · `agent:explore` (salt okuma) · `agent:fix` (PR etiketinde: aynı dalda düzeltir).
