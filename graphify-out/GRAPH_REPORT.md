@@ -1,17 +1,17 @@
 # Graph Report - samufa  (2026-12-28)
 
 ## Corpus Check
-- 77 files · ~9,355 words
+- 78 files · ~9,361 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: .mdc 5, (none) 3)
 
 ## Summary
-- 432 nodes · 565 edges · 41 communities (23 shown, 18 thin omitted)
+- 434 nodes · 564 edges · 42 communities (23 shown, 19 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.78)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `128509ad`
+- Built from commit: `a8973a24`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,15 +22,15 @@
 - env
 - steps
 - validate.ts
-- vitest
 - compilerOptions
-- mount.ts
+- vitest
 - fight-keyboard.ts
+- mount.ts
 - steps
+- fight.d.ts
 - steps
 - list-models.yml
 - scripts
-- fight.d.ts
 - shared/types/central-state.d.ts
 - İş akışı
 - pre-commit
@@ -40,6 +40,7 @@
 - Mimari (KABUL EDİLDİ — Ömer onayladı)
 - timing.d.ts
 - fight/types/central-state.d.ts
+- keyboard.d.ts
 - task.md
 - verify.md
 - format.sh
@@ -76,7 +77,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (41 total, 18 thin omitted)
+## Communities (42 total, 19 thin omitted)
 
 ### Community 0 - "rules.ts"
 Cohesion: 0.10
@@ -102,41 +103,41 @@ Nodes (25): jobs, smoke, name, on, pull_request, push, schedule, workflow_dispat
 Cohesion: 0.17
 Nodes (19): copyPose(), eventsBetween(), lerpPose(), POSE_KEYS, samplePose(), makeMove(), poseAt(), EVENT_KINDS (+11 more)
 
-### Community 6 - "vitest"
-Cohesion: 0.13
-Nodes (9): vitest, FightKeyboardTarget, createKeyboardTarget(), mount(), deepMerge(), isPlainObject(), createCentralState(), notify() (+1 more)
-
-### Community 7 - "compilerOptions"
+### Community 6 - "compilerOptions"
 Cohesion: 0.08
 Nodes (19): compilerOptions, isolatedModules, lib, module, moduleResolution, noUncheckedIndexedAccess, paths, skipLibCheck (+11 more)
 
-### Community 8 - "mount.ts"
-Cohesion: 0.17
-Nodes (11): assertValidStepSeconds(), createFixedStepper(), sanitizeFrameSeconds(), run(), createDefaultSlice(), FightMount, FightSummary, mountFight() (+3 more)
+### Community 7 - "vitest"
+Cohesion: 0.14
+Nodes (8): vitest, createKeyboardTarget(), mount(), deepMerge(), isPlainObject(), createCentralState(), notify(), INITIAL_STATE
 
-### Community 9 - "fight-keyboard.ts"
+### Community 8 - "fight-keyboard.ts"
 Cohesion: 0.18
 Nodes (16): attachFightKeyboard(), onBlur(), onKeyDown(), onKeyUp(), publishMove(), ATTACK_KEYS, computeMove(), isFightAttackKey() (+8 more)
+
+### Community 9 - "mount.ts"
+Cohesion: 0.20
+Nodes (10): assertValidStepSeconds(), createFixedStepper(), sanitizeFrameSeconds(), run(), createDefaultSlice(), FightSummary, mountFight(), runStep() (+2 more)
 
 ### Community 10 - "steps"
 Cohesion: 0.12
 Nodes (16): GH_TOKEN, jobs, prune, name, on, push, permissions, contents (+8 more)
 
-### Community 11 - "steps"
+### Community 11 - "fight.d.ts"
+Cohesion: 0.12
+Nodes (9): Fight, API, Bot, Fighter, Input, Mount, Phase, Side (+1 more)
+
+### Community 12 - "steps"
 Cohesion: 0.12
 Nodes (15): runs-on, steps, jobs, check, name, on, pull_request, push (+7 more)
 
-### Community 12 - "list-models.yml"
+### Community 13 - "list-models.yml"
 Cohesion: 0.13
 Nodes (14): CURSOR_API_KEY, GH_TOKEN, REPO, jobs, list, runs-on, steps, name (+6 more)
 
-### Community 13 - "scripts"
+### Community 14 - "scripts"
 Cohesion: 0.13
 Nodes (15): scripts, build, codemap, dev, format, format:check, knip, lint (+7 more)
-
-### Community 14 - "fight.d.ts"
-Cohesion: 0.14
-Nodes (8): Fight, API, Bot, Fighter, Input, Phase, Side, State
 
 ### Community 15 - "shared/types/central-state.d.ts"
 Cohesion: 0.20
@@ -171,17 +172,17 @@ Cohesion: 0.50
 Nodes (3): CentralState, FightSlice, State
 
 ## Knowledge Gaps
-- **18 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **19 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `vitest` connect `vitest` to `rules.ts`, `package.json`, `validate.ts`, `mount.ts`?**
-  _High betweenness centrality (0.101) - this node is a cross-community bridge._
+  _High betweenness centrality (0.097) - this node is a cross-community bridge._
 - **Should `rules.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.10359408033826638 - nodes in this community are weakly interconnected._
 - **Why does `scripts` connect `scripts` to `package.json`?**
-  _High betweenness centrality (0.030) - this node is a cross-community bridge._
+  _High betweenness centrality (0.029) - this node is a cross-community bridge._
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.08021390374331551 - nodes in this community are weakly interconnected._
 - **Should `steps` be split into smaller, more focused modules?**

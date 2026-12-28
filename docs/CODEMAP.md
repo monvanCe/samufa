@@ -6,6 +6,7 @@
 - `src/app/shared/central-state/services/deepMerge.ts`: deepMerge
 - `src/app/shared/central-state/services/store.ts`: createCentralState
 - `src/app/shared/types/central-state.d.ts`
+- `src/app/shared/types/keyboard.d.ts`
 - `src/app/shared/types/timing.d.ts`
 - `src/app/shared/utils/clock.ts`: createFixedStepper
 - `src/app/shared/utils/index.ts`
