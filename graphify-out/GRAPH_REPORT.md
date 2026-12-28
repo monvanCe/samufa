@@ -1,17 +1,17 @@
 # Graph Report - samufa  (2026-12-28)
 
 ## Corpus Check
-- 64 files · ~6,335 words
+- 64 files · ~6,337 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: .mdc 5, (none) 3)
 
 ## Summary
-- 339 nodes · 373 edges · 39 communities (21 shown, 18 thin omitted)
+- 340 nodes · 374 edges · 39 communities (21 shown, 18 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 1 edges (avg confidence: 0.5)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `be6e0d0e`
+- Built from commit: `a8117593`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -21,14 +21,14 @@
 - steps
 - compilerOptions
 - vitest
+- steps
+- steps
 - validate.ts
-- steps
-- steps
 - flow.yml
 - steps
 - list-models.yml
 - scripts
-- sample.ts
+- deepMerge
 - central-state.d.ts
 - İş akışı
 - pre-commit
@@ -87,20 +87,20 @@ Cohesion: 0.08
 Nodes (19): compilerOptions, isolatedModules, lib, module, moduleResolution, noUncheckedIndexedAccess, paths, skipLibCheck (+11 more)
 
 ### Community 4 - "vitest"
-Cohesion: 0.14
-Nodes (9): vitest@^5.1.2, vitest, app, deepMerge(), isPlainObject(), createCentralState(), notify(), INITIAL_STATE (+1 more)
+Cohesion: 0.16
+Nodes (12): vitest@^5.1.2, vitest, clamp(), lerp(), createRng(), copyPose(), eventsBetween(), lerpPose() (+4 more)
 
-### Community 5 - "validate.ts"
-Cohesion: 0.29
-Nodes (12): EVENT_KINDS, fail(), isPlainObject(), MoveValidationError, POSE_KEYS, requireFiniteNumber(), requireNonEmptyString(), validPose (+4 more)
+### Community 5 - "steps"
+Cohesion: 0.12
+Nodes (16): GH_TOKEN, jobs, prune, name, on, push, permissions, contents (+8 more)
 
 ### Community 6 - "steps"
 Cohesion: 0.12
 Nodes (15): runs-on, steps, jobs, check, name, on, pull_request, push (+7 more)
 
-### Community 7 - "steps"
-Cohesion: 0.12
-Nodes (15): GH_TOKEN, jobs, prune, name, on, push, permissions, contents (+7 more)
+### Community 7 - "validate.ts"
+Cohesion: 0.30
+Nodes (12): EVENT_KINDS, fail(), isPlainObject(), MoveValidationError, POSE_KEYS, requireFiniteNumber(), requireNonEmptyString(), validPose (+4 more)
 
 ### Community 8 - "flow.yml"
 Cohesion: 0.13
@@ -118,9 +118,9 @@ Nodes (14): CURSOR_API_KEY, GH_TOKEN, REPO, jobs, list, runs-on, steps, name (+6
 Cohesion: 0.13
 Nodes (15): scripts, build, codemap, dev, format, format:check, knip, lint (+7 more)
 
-### Community 12 - "sample.ts"
-Cohesion: 0.25
-Nodes (9): clamp(), lerp(), copyPose(), eventsBetween(), lerpPose(), POSE_KEYS, samplePose(), makeMove() (+1 more)
+### Community 12 - "deepMerge"
+Cohesion: 0.20
+Nodes (6): app, deepMerge(), isPlainObject(), createCentralState(), notify(), INITIAL_STATE
 
 ### Community 13 - "central-state.d.ts"
 Cohesion: 0.20
@@ -160,7 +160,7 @@ Nodes (3): Kabul edilen kararlar, Katmanlı klasör yapısı, Mimari (KABUL EDİ
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `vitest` connect `vitest` to `package.json`, `validate.ts`, `sample.ts`, `createFixedStepper`?**
+- **Why does `vitest` connect `vitest` to `package.json`, `validate.ts`, `deepMerge`, `createFixedStepper`?**
   _High betweenness centrality (0.098) - this node is a cross-community bridge._
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.08333333333333333 - nodes in this community are weakly interconnected._
@@ -172,5 +172,5 @@ _Questions this graph is uniquely positioned to answer:_
   _Cohesion score 0.07692307692307693 - nodes in this community are weakly interconnected._
 - **Should `compilerOptions` be split into smaller, more focused modules?**
   _Cohesion score 0.08 - nodes in this community are weakly interconnected._
-- **Should `vitest` be split into smaller, more focused modules?**
-  _Cohesion score 0.1380952380952381 - nodes in this community are weakly interconnected._
+- **Should `steps` be split into smaller, more focused modules?**
+  _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
