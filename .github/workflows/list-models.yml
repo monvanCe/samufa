@@ -1,0 +1,17 @@
+name: list-models
+on: workflow_dispatch
+permissions:
+  issues: write
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cursor modellerini listele ve issue olarak yaz
+        env:
+          CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          CODE=$(curl -sS -o models.json -w '%{http_code}' -u "$CURSOR_API_KEY:" https://api.cursor.com/v1/models)
+          { echo "HTTP $CODE"; echo '```json'; head -c 12000 models.json; echo; echo '```'; } > body.md
+          gh issue create --repo "$REPO" --title "Cursor model listesi (otomatik)" --body-file body.md
