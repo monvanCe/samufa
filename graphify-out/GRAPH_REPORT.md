@@ -1,17 +1,17 @@
 # Graph Report - samufa  (2026-12-28)
 
 ## Corpus Check
-- 63 files · ~6,083 words
+- 64 files · ~6,335 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: .mdc 5, (none) 3)
 
 ## Summary
-- 322 nodes · 357 edges · 38 communities (20 shown, 18 thin omitted)
+- 339 nodes · 373 edges · 39 communities (21 shown, 18 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 1 edges (avg confidence: 0.5)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b1bfc158`
+- Built from commit: `be6e0d0e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -23,14 +23,15 @@
 - vitest
 - validate.ts
 - steps
+- steps
 - flow.yml
+- steps
 - list-models.yml
 - scripts
 - sample.ts
-- steps
 - central-state.d.ts
-- pre-commit
 - İş akışı
+- pre-commit
 - createFixedStepper
 - keyframes.d.ts
 - AGENTS.md
@@ -51,8 +52,8 @@
 2. `compilerOptions` - 11 edges
 3. `vitest` - 10 edges
 4. `env` - 9 edges
-5. `steps` - 9 edges
-6. `validateMove()` - 9 edges
+5. `validateMove()` - 9 edges
+6. `steps` - 8 edges
 7. `fail()` - 8 edges
 8. `paths` - 8 edges
 9. `steps` - 7 edges
@@ -67,7 +68,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (38 total, 18 thin omitted)
+## Communities (39 total, 18 thin omitted)
 
 ### Community 0 - "package.json"
 Cohesion: 0.08
@@ -78,8 +79,8 @@ Cohesion: 0.07
 Nodes (27): if, runs-on, steps, BODY, CURSOR_API_KEY, GH_TOKEN, LABEL, NUM (+19 more)
 
 ### Community 2 - "steps"
-Cohesion: 0.07
-Nodes (27): RCLONE_CONF, jobs, smoke, name, on, pull_request, push, schedule (+19 more)
+Cohesion: 0.08
+Nodes (25): jobs, smoke, name, on, pull_request, push, schedule, workflow_dispatch (+17 more)
 
 ### Community 3 - "compilerOptions"
 Cohesion: 0.08
@@ -97,55 +98,59 @@ Nodes (12): EVENT_KINDS, fail(), isPlainObject(), MoveValidationError, POSE_KEYS
 Cohesion: 0.12
 Nodes (15): runs-on, steps, jobs, check, name, on, pull_request, push (+7 more)
 
-### Community 7 - "flow.yml"
-Cohesion: 0.13
-Nodes (11): concurrency, cancel-in-progress, group, name, on, push, permissions, actions (+3 more)
+### Community 7 - "steps"
+Cohesion: 0.12
+Nodes (15): GH_TOKEN, jobs, prune, name, on, push, permissions, contents (+7 more)
 
-### Community 8 - "list-models.yml"
+### Community 8 - "flow.yml"
+Cohesion: 0.13
+Nodes (11): concurrency, cancel-in-progress, group, name, on, push, permissions, contents (+3 more)
+
+### Community 9 - "steps"
+Cohesion: 0.13
+Nodes (15): GH_TOKEN, runs-on, steps, jobs, flow, env, if, name (+7 more)
+
+### Community 10 - "list-models.yml"
 Cohesion: 0.13
 Nodes (14): CURSOR_API_KEY, GH_TOKEN, REPO, jobs, list, runs-on, steps, name (+6 more)
 
-### Community 9 - "scripts"
+### Community 11 - "scripts"
 Cohesion: 0.13
 Nodes (15): scripts, build, codemap, dev, format, format:check, knip, lint (+7 more)
 
-### Community 10 - "sample.ts"
+### Community 12 - "sample.ts"
 Cohesion: 0.25
 Nodes (9): clamp(), lerp(), copyPose(), eventsBetween(), lerpPose(), POSE_KEYS, samplePose(), makeMove() (+1 more)
 
-### Community 11 - "steps"
-Cohesion: 0.15
-Nodes (13): GH_TOKEN, runs-on, steps, jobs, flow, env, if, name (+5 more)
-
-### Community 12 - "central-state.d.ts"
+### Community 13 - "central-state.d.ts"
 Cohesion: 0.20
 Nodes (6): CentralState, API, Listener, State, DeepPartial, Window
 
-### Community 13 - "pre-commit"
+### Community 14 - "İş akışı"
+Cohesion: 0.25
+Nodes (7): Ajan tetikleme, Akış (direktörün okuduğu), Birleşmiş dallar, Eklenenler ve bekleyenler, İş akışı, Roller (etiket = rol), Smoke ekran görüntüleri ve Drive
+
+### Community 15 - "pre-commit"
 Cohesion: 0.25
 Nodes (7): lint, typecheck, run, pre-commit, commands, parallel, run
 
-### Community 14 - "İş akışı"
-Cohesion: 0.29
-Nodes (6): Ajan tetikleme, Akış (direktörün okuduğu), Drive, Eklenenler ve bekleyenler, İş akışı, Roller (etiket = rol)
-
-### Community 15 - "createFixedStepper"
+### Community 16 - "createFixedStepper"
 Cohesion: 0.48
 Nodes (4): assertValidStepSeconds(), createFixedStepper(), sanitizeFrameSeconds(), run()
 
-### Community 16 - "keyframes.d.ts"
+### Community 17 - "keyframes.d.ts"
 Cohesion: 0.29
 Nodes (6): Moves, EventKind, Keyframe, Move, MoveEvent, Pose
 
-### Community 17 - "AGENTS.md"
+### Community 18 - "AGENTS.md"
 Cohesion: 0.40
 Nodes (3): Her zaman, Nerede ne var, Yapı
 
-### Community 18 - "pull_request_template.md"
+### Community 19 - "pull_request_template.md"
 Cohesion: 0.40
 Nodes (4): Açık sorular, Doğrulama, Ne yaptım, Neyi yapmadım
 
-### Community 19 - "Mimari (KABUL EDİLDİ — Ömer onayladı)"
+### Community 20 - "Mimari (KABUL EDİLDİ — Ömer onayladı)"
 Cohesion: 0.50
 Nodes (3): Kabul edilen kararlar, Katmanlı klasör yapısı, Mimari (KABUL EDİLDİ — Ömer onayladı)
 
@@ -156,15 +161,15 @@ Nodes (3): Kabul edilen kararlar, Katmanlı klasör yapısı, Mimari (KABUL EDİ
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `vitest` connect `vitest` to `package.json`, `validate.ts`, `sample.ts`, `createFixedStepper`?**
-  _High betweenness centrality (0.109) - this node is a cross-community bridge._
+  _High betweenness centrality (0.098) - this node is a cross-community bridge._
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.08333333333333333 - nodes in this community are weakly interconnected._
 - **Why does `scripts` connect `scripts` to `package.json`?**
-  _High betweenness centrality (0.034) - this node is a cross-community bridge._
+  _High betweenness centrality (0.030) - this node is a cross-community bridge._
 - **Should `env` be split into smaller, more focused modules?**
   _Cohesion score 0.07142857142857142 - nodes in this community are weakly interconnected._
 - **Should `steps` be split into smaller, more focused modules?**
-  _Cohesion score 0.07142857142857142 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07692307692307693 - nodes in this community are weakly interconnected._
 - **Should `compilerOptions` be split into smaller, more focused modules?**
   _Cohesion score 0.08 - nodes in this community are weakly interconnected._
 - **Should `vitest` be split into smaller, more focused modules?**
