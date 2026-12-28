@@ -7,5 +7,8 @@
 - `src/features/effects/index.ts`
 - `src/features/fight/index.ts`
 - `src/features/moves/index.ts`
+- `src/features/moves/schema.ts`: Pose, Keyframe, MoveEvent, Move
+- `src/features/moves/validate.ts`: MoveValidationError, validateMove
+- `src/shared/clock.ts`: Stepper, createFixedStepper
 - `src/shared/math.ts`: lerp, clamp
 - `src/shared/rng.ts`: createRng
