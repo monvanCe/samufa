@@ -186,4 +186,24 @@ test.describe("dokunmatik telefon", () => {
     await touch("touchEnd", []);
     await expect.poll(() => movePointer(page)).toBe(0);
   });
+
+  test("yatay ve dikey döndürünce yeniden başlat yalnızca üst ortada kalır", async ({ page }) => {
+    await openFight(page);
+    let layout = layoutFightButtons(390, 844);
+    await page.mouse.click(layout.restart.cx, layout.restart.cy);
+    await expect.poll(async () => (await fightSlice(page))?.playerHp, { timeout: 2_000 }).toBe(100);
+
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.waitForTimeout(400);
+    layout = layoutFightButtons(844, 390);
+    await page.screenshot({ path: "test-results/shots/home-phone-landscape.png" });
+    await page.mouse.click(layout.restart.cx, layout.restart.cy);
+    await expect.poll(async () => (await fightSlice(page))?.playerHp, { timeout: 2_000 }).toBe(100);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(400);
+    layout = layoutFightButtons(390, 844);
+    await page.mouse.click(layout.restart.cx, layout.restart.cy);
+    await expect.poll(async () => (await fightSlice(page))?.playerHp, { timeout: 2_000 }).toBe(100);
+  });
 });
