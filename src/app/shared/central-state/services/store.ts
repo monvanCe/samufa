@@ -1,6 +1,6 @@
 import { deepMerge } from "./deepMerge";
 
-const INITIAL_STATE: CentralState.State = { version: 1 };
+const INITIAL_STATE: CentralState.State = {};
 
 export function createCentralState(): CentralState.API {
   let state: CentralState.State = { ...INITIAL_STATE };

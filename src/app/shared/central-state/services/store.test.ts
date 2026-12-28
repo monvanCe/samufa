@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import { createCentralState } from "./store";
 
 describe("createCentralState", () => {
-  it("getState başlangıç durumunu döner", () => {
+  it("getState boş başlangıç durumunu döner", () => {
     const cs = createCentralState();
-    expect(cs.getState()).toEqual({ version: 1 });
+    expect(cs.getState()).toEqual({});
   });
 
   it("setState deepMerge sonrası listener'ları çağırır", () => {
@@ -14,11 +14,7 @@ describe("createCentralState", () => {
 
     cs.setState({});
     expect(listener).toHaveBeenCalledTimes(1);
-
-    cs.setState({ version: 2 });
-    expect(listener).toHaveBeenCalledTimes(2);
-    expect(listener).toHaveBeenCalledWith({ version: 2 });
-    expect(cs.getState().version).toBe(2);
+    expect(listener).toHaveBeenCalledWith({});
   });
 
   it("subscribe dönüşü aboneliği kaldırır", () => {
@@ -27,7 +23,7 @@ describe("createCentralState", () => {
     const unsub = cs.subscribe(listener);
 
     unsub();
-    cs.setState({ version: 3 });
+    cs.setState({});
     expect(listener).not.toHaveBeenCalled();
   });
 });

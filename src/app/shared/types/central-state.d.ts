@@ -1,7 +1,6 @@
 declare namespace CentralState {
-  interface State {
-    version: number;
-  }
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+  interface State {}
 
   type Listener = (state: State) => void;
 
