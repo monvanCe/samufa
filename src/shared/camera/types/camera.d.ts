@@ -5,15 +5,20 @@ declare namespace Camera {
     /** Tasarım pikselinin ekran pikseli karşılığı (gövde ölçeği). */
     zoom: number;
     rotation: number;
+    /** Darbe ve ölüm tepkisi hariç yumuşatılmış yakınlaşma. */
+    baseZoom: number;
+    /** Darbe yatması hariç yumuşatılmış dönüş (radyan). */
+    baseRotation: number;
   }
 
   interface Feel {
-    /** Vuruş / çarpışma yakınlaşması (çürür). */
+    /** Vuruş / çarpışma yakınlaşması (oransal, çürür). */
     zoomPulse: number;
-    /** En fazla ~3° yatma (radyan). */
+    /** En fazla ~3° yatma (radyan, çürür). */
     rotPulse: number;
-    /** Ölüm ağır çekiminde ek yakınlaşma. */
+    /** Ölüm ağır çekiminde ek yakınlaşma (oransal); hedefe yumuşakça yaklaşır. */
     deathZoom: number;
+    deathTarget: number;
   }
 
   interface Input {

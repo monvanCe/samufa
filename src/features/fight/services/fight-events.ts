@@ -1,20 +1,14 @@
 export type FightSceneEvent =
-  | { type: "clash"; worldX: number }
-  | { type: "hit"; victim: Fight.Side; worldX: number }
+  | { type: "clash" }
+  | { type: "hit"; victim: Fight.Side }
   | { type: "whiff"; side: Fight.Side }
   | { type: "death"; victim: Fight.Side };
-
-function midpointX(playerX: number, botX: number): number {
-  return (playerX + botX) / 2;
-}
 
 /** Simülasyon adımı öncesi/sonrası durumdan sahne olayları çıkarır. */
 export function detectFightEvents(before: Fight.State, after: Fight.State): FightSceneEvent[] {
   const events: FightSceneEvent[] = [];
-  const mx = midpointX(after.player.x, after.bot.x);
-
   if (before.player.phase !== "clash" && after.player.phase === "clash") {
-    events.push({ type: "clash", worldX: mx });
+    events.push({ type: "clash" });
   }
   if (!before.player.whiffed && after.player.whiffed) {
     events.push({ type: "whiff", side: "player" });
@@ -23,10 +17,10 @@ export function detectFightEvents(before: Fight.State, after: Fight.State): Figh
     events.push({ type: "whiff", side: "bot" });
   }
   if (after.player.hp < before.player.hp) {
-    events.push({ type: "hit", victim: "player", worldX: mx });
+    events.push({ type: "hit", victim: "player" });
   }
   if (after.bot.hp < before.bot.hp) {
-    events.push({ type: "hit", victim: "bot", worldX: mx });
+    events.push({ type: "hit", victim: "bot" });
   }
   if (before.status !== "over" && after.status === "over") {
     const victim: Fight.Side = after.player.phase === "dead" ? "player" : "bot";
@@ -40,11 +34,6 @@ export function victimSide(state: Fight.State): Fight.Side | null {
   if (state.player.phase === "dead") return "player";
   if (state.bot.phase === "dead") return "bot";
   return null;
-}
-
-/** Dünya X → kılıç ucu hizası için yerel Y (katman pikseli). */
-export function contactLayerY(baseY: number, pixelScale: number): number {
-  return baseY - 58 * pixelScale;
 }
 
 export function worldToLayerX(worldX: number, centerX: number, unit: number): number {

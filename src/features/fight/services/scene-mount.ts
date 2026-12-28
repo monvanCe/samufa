@@ -19,17 +19,18 @@ import {
   worldUnitScale,
 } from "@shared/camera";
 import {
-  addFlash,
   addShake,
+  clashContact,
+  contactBurst,
+  createEffectsView,
   createEffectsWorld,
-  drawEffects,
-  maybePushSwordTrail,
+  emitAttackBlur,
+  hitContact,
   resetEffectsWorld,
-  resetTrailCooldown,
   shakeOffset,
-  spawnRing,
-  sparkBurst,
   updateEffects,
+  updateSwordTrail,
+  victimGlow,
 } from "@shared/effects";
 import { layoutFightButtons } from "../components/button-layout";
 import { drawFightBackground } from "../components/draw-background";
@@ -39,7 +40,7 @@ import { createKeyboardHints } from "../components/keyboard-hints";
 import { createResultOverlay } from "../components/result-overlay";
 import { TUNING } from "../consts/tuning";
 import { fightMessages } from "../localization/messages";
-import { contactLayerY, detectFightEvents, worldToLayerX } from "./fight-events";
+import { detectFightEvents, worldToLayerX } from "./fight-events";
 import { createTimeFeel } from "./time-feel";
 
 const SKELETON_TIMING: Characters.SkeletonTiming = {
@@ -49,6 +50,10 @@ const SKELETON_TIMING: Characters.SkeletonTiming = {
   whiffRecoverDuration: TUNING.whiffRecoverDuration,
   hitStunDuration: TUNING.hitStunDuration,
 };
+
+/** Vuruşun kılıç savurma kısmı başlar (iskelet hazırlık süresinden sonra); iz ve hız çizgileri buradan başlar. */
+const STRIKE_START = 0.12;
+const BLUR_START = 0.08;
 
 function prefersReducedMotion(): boolean {
   if (typeof window === "undefined") return false;
@@ -76,8 +81,16 @@ export function mountFightScene(
   const botGfx = new Graphics();
   const playerBlade = new Graphics();
   const botBlade = new Graphics();
-  const effectsGfx = new Graphics();
-  layerFighters.addChild(playerGfx, botGfx, playerBlade, botBlade, effectsGfx);
+  const effectsView = createEffectsView();
+  layerFighters.addChild(
+    effectsView.back,
+    playerGfx,
+    botGfx,
+    effectsView.trail,
+    playerBlade,
+    botBlade,
+    effectsView.front,
+  );
 
   const hpGfx = new Graphics();
   const hpPlayerLabel = new Text({
@@ -101,7 +114,6 @@ export function mountFightScene(
   const cameraFeel = createCameraFeel();
   const timeFeel = createTimeFeel();
   let prevSim = fightMount.getState();
-  let hitFlash = { player: 0, bot: 0 };
   let lastFightKey = "";
 
   let camera = initialFightCamera();
@@ -113,10 +125,8 @@ export function mountFightScene(
 
   function resetPresentation(): void {
     resetEffectsWorld(effects, effectSeed);
-    resetTrailCooldown();
     resetCameraFeel(cameraFeel);
     timeFeel.reset();
-    hitFlash = { player: 0, bot: 0 };
     prevSim = fightMount.getState();
     camera = initialFightCamera();
   }
@@ -137,11 +147,51 @@ export function mountFightScene(
     };
   }
 
+  interface SceneRigs {
+    player: Characters.Rig;
+    bot: Characters.Rig;
+    playerFacing: -1 | 1;
+    botFacing: -1 | 1;
+  }
+
+  /** Verilen simülasyon durumunun, şu anki kameraya göre katman pikseli iskeletleri. */
+  function rigsFor(state: Fight.State): SceneRigs {
+    const scale = camera.zoom;
+    const unit = worldUnitScale(scale, PX_PER_UNIT);
+    const baseY = -GROUND_OFFSET_PX * scale;
+    const playerFacing: -1 | 1 = state.player.x <= state.bot.x ? 1 : -1;
+    const botFacing: -1 | 1 = state.bot.x >= state.player.x ? -1 : 1;
+    const rigOf = (fighter: Fight.Fighter, facing: -1 | 1): Characters.Rig =>
+      computeRig({
+        x: worldToLayerX(fighter.x, camera.centerX, unit),
+        baseY,
+        scale,
+        facing,
+        pose: poseForPhase({
+          phase: fighter.phase,
+          phaseTime: fighter.phaseTime,
+          facing,
+          moving: fighter.phase === "move",
+          whiffed: fighter.whiffed,
+          timing: SKELETON_TIMING,
+        }),
+      });
+    return {
+      player: rigOf(state.player, playerFacing),
+      bot: rigOf(state.bot, botFacing),
+      playerFacing,
+      botFacing,
+    };
+  }
+
+  function blade(rig: Characters.Rig): Effects.Segment {
+    return { base: rig.base, tip: rig.tip };
+  }
+
+  /** Olayı, oyuncunun son çizilen karesindeki (`before`) kılıç ve gövde konumlarından yerleştirir. */
   function applySceneEvent(
     event: ReturnType<typeof detectFightEvents>[number],
-    scale: number,
-    baseY: number,
-    unit: number,
+    before: Fight.State,
   ): void {
     timeFeel.onEvent(event);
     if (event.type === "death") {
@@ -151,42 +201,56 @@ export function mountFightScene(
     if (event.type === "whiff") {
       return;
     }
-    const x = worldToLayerX(event.worldX, camera.centerX, unit);
-    const y = contactLayerY(baseY, scale);
+    const S = camera.zoom;
+    const rigs = rigsFor(before);
     if (event.type === "clash") {
-      sparkBurst(effects, x, y, "clash");
-      spawnRing(effects, x, y);
-      addFlash(effects, 0.8);
+      contactBurst(effects, clashContact(blade(rigs.player), blade(rigs.bot)), "clash", S);
       addShake(effects, reducedMotion ? 0 : 6);
       reactCamera(cameraFeel, "clash", reducedMotion);
       return;
     }
-    sparkBurst(effects, x, y, "hit");
-    addFlash(effects, 0.35);
+    const attackerRig = event.victim === "player" ? rigs.bot : rigs.player;
+    const victimRig = event.victim === "player" ? rigs.player : rigs.bot;
+    const palette = (event.victim === "player" ? PLAYER_SAMURAI : BOT_SAMURAI).palette;
+    contactBurst(effects, hitContact(blade(attackerRig), victimRig.torso), "hit", S);
+    const chest: Effects.Vec = [
+      (victimRig.shoulder[0] + victimRig.hip[0]) / 2,
+      (victimRig.shoulder[1] + victimRig.hip[1]) / 2,
+    ];
+    victimGlow(effects, chest, palette.edge, S);
     addShake(effects, reducedMotion ? 0 : 9);
-    reactCamera(cameraFeel, "hit", reducedMotion);
-    hitFlash[event.victim] = 1;
+    reactCamera(cameraFeel, "hit", reducedMotion, event.victim === "player" ? -1 : 1);
   }
 
-  function tipForFighter(
+  function feedFighterEffects(
+    side: Effects.Side,
     fighter: Fight.Fighter,
-    worldX: number,
+    rig: Characters.Rig,
     facing: -1 | 1,
-    scale: number,
-    baseY: number,
-    unit: number,
-    moving: boolean,
-  ): Characters.Point {
-    const pose = poseForPhase({
-      phase: fighter.phase,
-      phaseTime: fighter.phaseTime,
-      facing,
-      moving,
-      whiffed: fighter.whiffed,
-      timing: SKELETON_TIMING,
-    });
-    const screenX = worldToLayerX(worldX, camera.centerX, unit);
-    return computeRig({ x: screenX, baseY, scale, facing, pose }).tip;
+    tint: number,
+    frameDt: number,
+  ): void {
+    const striking = fighter.phase === "attack" && fighter.phaseTime >= STRIKE_START;
+    updateSwordTrail(effects, side, striking ? blade(rig) : null);
+    const lunging =
+      fighter.phase === "attack" &&
+      fighter.phaseTime >= BLUR_START &&
+      fighter.phaseTime <= TUNING.hitTime + 0.1;
+    if (lunging && !reducedMotion) {
+      emitAttackBlur(
+        effects,
+        {
+          side,
+          shoulder: rig.shoulder,
+          hip: rig.hip,
+          foot: rig.legs[1].foot,
+          facing,
+          tint,
+          scale: camera.zoom,
+        },
+        frameDt,
+      );
+    }
   }
 
   function ensureLayout(): void {
@@ -230,42 +294,22 @@ export function mountFightScene(
     const baseY = -GROUND_OFFSET_PX * scale;
     const localX = (worldX: number): number => worldToLayerX(worldX, camera.centerX, unit);
 
-    const playerFacing: -1 | 1 = state.player.x <= state.bot.x ? 1 : -1;
-    const botFacing: -1 | 1 = state.bot.x >= state.player.x ? -1 : 1;
-
-    const playerTip = tipForFighter(
-      state.player,
-      state.player.x,
-      playerFacing,
-      scale,
-      baseY,
-      unit,
-      state.player.phase === "move",
-    );
-    const botTip = tipForFighter(
-      state.bot,
-      state.bot.x,
-      botFacing,
-      scale,
-      baseY,
-      unit,
-      state.bot.phase === "move",
-    );
-    maybePushSwordTrail(
-      effects,
+    const rigs = rigsFor(state);
+    feedFighterEffects(
       "player",
-      playerTip[0],
-      playerTip[1],
+      state.player,
+      rigs.player,
+      rigs.playerFacing,
+      PLAYER_SAMURAI.palette.edge,
       frameDt,
-      state.player.phase === "attack",
     );
-    maybePushSwordTrail(
-      effects,
+    feedFighterEffects(
       "bot",
-      botTip[0],
-      botTip[1],
+      state.bot,
+      rigs.bot,
+      rigs.botFacing,
+      BOT_SAMURAI.palette.edge,
       frameDt,
-      state.bot.phase === "attack",
     );
 
     drawSamurai({
@@ -274,12 +318,11 @@ export function mountFightScene(
       screenX: localX(state.player.x),
       baseY,
       pixelScale: scale,
-      facing: playerFacing,
+      facing: rigs.playerFacing,
       fighter: state.player,
       moving: state.player.phase === "move",
       timing: SKELETON_TIMING,
       definition: PLAYER_SAMURAI,
-      hitFlash: hitFlash.player,
     });
     drawSamurai({
       graphics: botGfx,
@@ -287,15 +330,14 @@ export function mountFightScene(
       screenX: localX(state.bot.x),
       baseY,
       pixelScale: scale,
-      facing: botFacing,
+      facing: rigs.botFacing,
       fighter: state.bot,
       moving: state.bot.phase === "move",
       timing: SKELETON_TIMING,
       definition: BOT_SAMURAI,
-      hitFlash: hitFlash.bot,
     });
 
-    drawEffects({ graphics: effectsGfx, world: effects, pixelScale: scale });
+    effectsView.draw(effects, scale);
   }
 
   const onRendererResize = (): void => ensureLayout();
@@ -334,17 +376,12 @@ export function mountFightScene(
       }
 
       for (const event of detectFightEvents(prevSim, sim)) {
-        const scale = camera.zoom;
-        const baseY = -GROUND_OFFSET_PX * scale;
-        const unit = worldUnitScale(scale, PX_PER_UNIT);
-        applySceneEvent(event, scale, baseY, unit);
+        applySceneEvent(event, prevSim);
       }
       prevSim = sim;
 
       advanceCameraFeel(cameraFeel, frameDt);
-      updateEffects(effects, frameDt);
-      hitFlash.player *= 0.82 ** (frameDt * 60);
-      hitFlash.bot *= 0.82 ** (frameDt * 60);
+      updateEffects(effects, frameDt, { scale: camera.zoom, groundY: 0 });
 
       camera = computeFightCamera(cameraInput(frameDt, sim));
       paintFighters(sim, frameDt);
@@ -356,6 +393,7 @@ export function mountFightScene(
       controls.destroy();
       keyboardHints.destroy();
       result.destroy();
+      effectsView.destroy();
       layerFighters.destroy({ children: true });
       layerBg.destroy({ children: true });
       layerHud.destroy({ children: true });

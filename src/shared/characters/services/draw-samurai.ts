@@ -141,10 +141,4 @@ export function drawSamurai(input: Characters.DrawInput): void {
   }
   drawHilt(g, rig, pal, S);
   drawBlade(bg, rig, pal, S, f);
-
-  const flash = input.hitFlash ?? 0;
-  if (flash > 0.02) {
-    g.circle(screenX, rig.shoulder[1] - 8 * S, 42 * S);
-    g.fill({ color: 0xffffff, alpha: flash * 0.42 });
-  }
 }

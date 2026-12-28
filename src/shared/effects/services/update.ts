@@ -1,48 +1,20 @@
-import { TRAIL_POINTS } from "../consts/pool";
+import { decayTrails } from "./trail";
 
-const TRAIL_LIFE = 0.22;
-const TRAIL_PUSH_INTERVAL = 1 / 90;
+const SPARK_GRAVITY = 900;
+const GHOST_DECAY = 6;
+const STREAK_DECAY = 6;
 
-let trailCooldown = { player: 0, bot: 0 };
-
-export function resetTrailCooldown(): void {
-  trailCooldown = { player: 0, bot: 0 };
-}
-
-function pushTrail(side: "player" | "bot", world: Effects.World, x: number, y: number): void {
-  const trails = world.trails;
-  const key = side === "player" ? "playerHead" : "botHead";
-  const arr = side === "player" ? trails.player : trails.bot;
-  const idx = trails[key];
-  arr[idx] = { x, y, life: TRAIL_LIFE };
-  trails[key] = (idx + 1) % TRAIL_POINTS;
-}
-
-export function maybePushSwordTrail(
-  world: Effects.World,
-  side: "player" | "bot",
-  x: number,
-  y: number,
-  dt: number,
-  attacking: boolean,
-): void {
-  if (!attacking) return;
-  trailCooldown[side] -= dt;
-  if (trailCooldown[side] > 0) return;
-  trailCooldown[side] = TRAIL_PUSH_INTERVAL;
-  pushTrail(side, world, x, y);
-}
-
-export function updateEffects(world: Effects.World, dt: number): void {
+export function updateEffects(world: Effects.World, dt: number, view: Effects.ViewMetrics): void {
+  const drag = 0.97 ** (dt * 60);
   for (const p of world.particles) {
     if (p.life <= 0) continue;
     p.life -= dt;
-    p.vy += 900 * dt;
+    p.vy += SPARK_GRAVITY * view.scale * dt;
     p.x += p.vx * dt;
     p.y += p.vy * dt;
-    p.vx *= 0.97;
-    if (p.y > 90 && p.vy > 0) {
-      p.y = 90;
+    p.vx *= drag;
+    if (p.y > view.groundY && p.vy > 0) {
+      p.y = view.groundY;
       p.vy *= -0.4;
     }
   }
@@ -51,13 +23,16 @@ export function updateEffects(world: Effects.World, dt: number): void {
     r.life -= dt * 4;
     r.r += 600 * dt;
   }
-  for (const side of ["player", "bot"] as const) {
-    const arr = world.trails[side];
-    for (const t of arr) {
-      if (t.life > 0) t.life -= dt * 4.5;
-    }
+  for (const g of world.glows) {
+    if (g.life > 0) g.life -= dt * g.decay;
   }
-  world.flash *= 0.0001 ** dt;
+  for (const s of world.streaks) {
+    if (s.life > 0) s.life -= dt * STREAK_DECAY;
+  }
+  for (const g of world.ghosts) {
+    if (g.life > 0) g.life -= dt * GHOST_DECAY;
+  }
+  decayTrails(world, dt);
   world.shake *= 0.00002 ** dt;
 }
 

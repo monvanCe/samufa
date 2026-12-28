@@ -4,7 +4,7 @@ import { createTimeFeel } from "./time-feel";
 describe("createTimeFeel", () => {
   it("isabetten sonra kısa donma simülasyonu yavaşlatır", () => {
     const tf = createTimeFeel();
-    tf.onEvent({ type: "hit", victim: "bot", worldX: 5 });
+    tf.onEvent({ type: "hit", victim: "bot" });
     const sim = tf.simDt(1 / 60);
     expect(sim).toBeLessThan(1 / 60);
   });

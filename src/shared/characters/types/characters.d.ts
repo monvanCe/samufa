@@ -115,7 +115,5 @@ declare namespace Characters {
     moving: boolean;
     timing: SkeletonTiming;
     definition: Definition;
-    /** İsabet sonrası kısa beyaz parlama (0–1). */
-    hitFlash?: number;
   }
 }
