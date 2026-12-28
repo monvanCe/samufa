@@ -1,0 +1,33 @@
+{
+  "plan": {
+    "model": { "id": "claude-sonnet-5-6" },
+    "mode": "plan",
+    "autoCreatePR": false,
+    "prefix": "Rolün: PLANLAYICI. Kod değiştirme, PR açma. Görev için kısa, maddeli bir uygulama planı yaz: dosyalar, adımlar, riskler, kabul ölçütleri."
+  },
+  "build": {
+    "model": { "id": "composer-2.5", "params": [{ "id": "fast", "value": "true" }] },
+    "mode": "agent",
+    "autoCreatePR": true,
+    "prefix": "Rolün: UYGULAYICI. Önce AGENTS.md'yi oku. Yalnızca görev kartındakini yap, küçük bir PR aç."
+  },
+  "test": {
+    "model": { "id": "composer-2.5", "params": [{ "id": "fast", "value": "true" }] },
+    "mode": "agent",
+    "autoCreatePR": true,
+    "prefix": "Rolün: TEST YAZARI. .cursor/agents/test-writer.md ve write-tests skill'ine uy. Yalnızca test dosyası ekle/değiştir."
+  },
+  "explore": {
+    "model": { "id": "claude-haiku-5-5" },
+    "mode": "agent",
+    "autoCreatePR": false,
+    "prefix": "Rolün: KEŞİF. Salt okuma: dosya değiştirme, dal veya PR açma. Bulgularını kısa ve net özetle."
+  },
+  "fix": {
+    "model": { "id": "claude-sonnet-5-5" },
+    "mode": "agent",
+    "autoCreatePR": false,
+    "workOnCurrentBranch": true,
+    "prefix": "Rolün: DÜZELTİCİ. Bu PR'daki inceleme yorumlarını ve başarısız kontrolleri düzelt. Kapsam dışına çıkma."
+  }
+}
