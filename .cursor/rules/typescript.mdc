@@ -5,5 +5,5 @@ alwaysApply: false
 ---
 - strict açık; any yok (ESLint hata verir).
 - Dışa açık fonksiyonlara açık dönüş tipi yaz.
-- Dövüş mantığında Math.random yerine src/shared/rng.ts kullan; zaman için sabit adım (dt) kullan.
+- Dövüş mantığında Math.random yerine `@app-shared/utils/rng` kullan; zaman için sabit adım (dt) kullan.
 - Saf mantık (hamle, çarpışma, hasar) çizimden ayrı dosyalarda olsun.

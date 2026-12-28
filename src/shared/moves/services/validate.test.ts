@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { Pose } from "./schema";
 import { MoveValidationError, validateMove } from "./validate";
 
-const validPose: Pose = {
+const validPose: Moves.Pose = {
   x: 0,
   y: 0,
   crouch: 0,

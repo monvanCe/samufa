@@ -1,10 +1,5 @@
 /** Sabit zaman adımlı simülasyon döngüsü; dövüş mantığının deterministik kalması için. */
 
-export interface Stepper {
-  /** Kare süresini sabit adımlara böler; kalan için enterpolasyon oranı (0 ≤ alpha < 1) döner. */
-  advance(frameSeconds: number, onStep: (dt: number) => void): number;
-}
-
 const DEFAULT_MAX_FRAME_SECONDS = 0.25;
 
 function assertValidStepSeconds(stepSeconds: number): void {
@@ -23,7 +18,7 @@ function sanitizeFrameSeconds(frameSeconds: number): number {
 export function createFixedStepper(
   stepSeconds: number,
   maxFrameSeconds: number = DEFAULT_MAX_FRAME_SECONDS,
-): Stepper {
+): AppShared.Stepper {
   assertValidStepSeconds(stepSeconds);
   let remainder = 0;
 
