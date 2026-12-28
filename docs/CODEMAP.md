@@ -11,7 +11,12 @@
 - `src/app/shared/utils/math.ts`: lerp, clamp
 - `src/app/shared/utils/rng.ts`: createRng
 - `src/features/editor/index.ts`
+- `src/features/fight/consts/tuning.ts`: TUNING, EPSILON
 - `src/features/fight/index.ts`
+- `src/features/fight/services/bot.ts`: createBot
+- `src/features/fight/services/fight.ts`: createFight
+- `src/features/fight/services/rules.ts`: createInitialState, cloneState, advance
+- `src/features/fight/types/fight.d.ts`
 - `src/shared/camera/index.ts`
 - `src/shared/characters/index.ts`
 - `src/shared/effects/index.ts`

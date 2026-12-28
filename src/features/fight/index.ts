@@ -1,1 +1,1 @@
-export {};
+export { createFight } from "./services/fight";
