@@ -34,17 +34,6 @@ jobs:
           git config user.name "smoke-bot"; git config user.email "smoke-bot@users.noreply.github.com"
           git add -A; git commit -qm "smoke ${{ github.run_id }}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" smoke-shots
-      - name: Ekran görüntüsünü Drive'a yükle
-        if: always() && github.ref == 'refs/heads/main'
-        env:
-          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
-        run: |
-          if [ -z "$RCLONE_CONF" ]; then echo "::warning::RCLONE_CONF yok, Drive yüklemesi atlandı"; exit 0; fi
-          [ -d test-results/shots ] || exit 0
-          sudo apt-get update -qq && sudo apt-get install -y -qq rclone
-          F=$(mktemp); printf '%s' "$RCLONE_CONF" > "$F"
-          rclone --config "$F" copy test-results/shots "gdrive:samufa-smoke/$(date -u +%Y-%m-%d)-${GITHUB_SHA::7}"
-          rm -f "$F"
       - name: Smoke başarısızsa işi kırmızı yap
         if: steps.smoke.outcome == 'failure'
         run: exit 1

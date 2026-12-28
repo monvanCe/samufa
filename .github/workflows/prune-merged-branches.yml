@@ -1,0 +1,47 @@
+name: prune-merged-branches
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pull-requests: read
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Birleşmiş uzak dalları temizle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          REPO="${{ github.repository }}"
+          DELETED=""; SKIPPED=""
+          while IFS= read -r branch; do
+            case "$branch" in main|smoke-shots) continue ;; esac
+            ENC=$(jq -nr --arg b "$branch" '$b|@uri')
+            SHA=$(gh api "repos/$REPO/branches/$ENC" -q .commit.sha 2>/dev/null) || {
+              SKIPPED="${SKIPPED}\n- \`$branch\`: ref okunamadı"
+              continue
+            }
+            PR_JSON=$(gh pr list --repo "$REPO" --state merged --head "$branch" --json headRefOid,number --limit 1 -q '.[0]')
+            if [ -z "$PR_JSON" ] || [ "$PR_JSON" = "null" ]; then
+              SKIPPED="${SKIPPED}\n- \`$branch\`: birleştirilmiş PR yok"
+              continue
+            fi
+            HEAD_OID=$(echo "$PR_JSON" | jq -r .headRefOid)
+            PR_NUM=$(echo "$PR_JSON" | jq -r .number)
+            if [ "$SHA" != "$HEAD_OID" ]; then
+              SKIPPED="${SKIPPED}\n- \`$branch\`: SHA PR head ile uyuşmuyor (dal güncellenmiş olabilir)"
+              continue
+            fi
+            gh api -X DELETE "repos/$REPO/git/refs/heads/$ENC"
+            DELETED="${DELETED}\n- \`$branch\` (#$PR_NUM)"
+          done < <(gh api "repos/$REPO/branches" --paginate -q '.[].name')
+
+          {
+            echo "## Dal temizliği"
+            echo "### Silinen"
+            [ -n "$DELETED" ] && printf '%b\n' "$DELETED" || echo "(yok)"
+            echo "### Atlanan"
+            [ -n "$SKIPPED" ] && printf '%b\n' "$SKIPPED" || echo "(yok)"
+          } >> "$GITHUB_STEP_SUMMARY"
