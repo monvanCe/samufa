@@ -20,3 +20,9 @@ CI: `ci.yml` (tip, lint, format, knip, kapsama, build) her PR'da. Smoke: `smoke.
 Roller `.cursor/roles.json` dosyasında tanımlıdır (model, mod, PR davranışı, talimat öneki). Issue'ya veya PR'a etiket eklenince `dispatch-cursor-agent` ilgili rolle ajanı başlatır:
 `agent:plan` (plan modu, kod yok) · `agent:build` / `agent` (uygulayıcı, PR açar) · `agent:test` (yalnızca test) · `agent:explore` (salt okuma) · `agent:fix` (PR etiketinde: aynı dalda düzeltir).
 Model değiştirmek veya rol eklemek bir PR'lık iştir. Kullanılabilir modeller: bkz. "Cursor model listesi" issue'ları.
+
+## Akış (direktörün okuduğu)
+`flow.yml`, `main` ve `cursor/**` dallarına her push'ta `graphify-out/GRAPH_REPORT.md` ile `docs/CODEMAP.md` dosyalarını koddan yeniden üretip commit eder. Direktör kod yerine önce bu iki dosyayı okur; kodu yalnızca CI kırılırsa veya riskli alanda açar.
+
+## Drive
+`main`'e her push'ta smoke çalışır ve görüntüyü `RCLONE_CONF` sırrı varsa Drive'da `samufa-smoke/` altına yükler (rclone uzak adı: `gdrive`).
