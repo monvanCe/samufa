@@ -12,7 +12,7 @@ declare namespace CentralState {
 }
 
 type DeepPartial<T> = {
-  [K in keyof T]?: T[K] extends Record<string, unknown> ? DeepPartial<T[K]> : T[K];
+  [K in keyof T]?: DeepPartial<T[K]>;
 };
 
 interface Window {

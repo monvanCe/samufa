@@ -11,20 +11,6 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   { files: ["src/**/*.ts"], rules: { "@typescript-eslint/no-explicit-any": "error" } },
   {
-    files: ["src/app/**/*.ts"],
-    rules: patterns(
-      [
-        "../features/**",
-        "../shared/**",
-        "./shared/**",
-        "@features/*/**",
-        "@shared/*/**",
-        "@app-shared/*/**",
-      ],
-      "Katmanlar arası yalnızca modül alias'ı (@features/<ad>, @shared/<ad>, @app-shared/…/index); derin import yasak.",
-    ),
-  },
-  {
     files: ["src/app/shared/**/*", "!src/app/shared/**/index.ts"],
     rules: patterns(
       ["../../../**", "@features/**", "@shared/**"],
@@ -57,6 +43,20 @@ export default tseslint.config(
     rules: patterns(
       ["../../*", "../../**", "@shared/*", "@features/**", "../app/**", "@app-shared/*/**"],
       "Shared içi göreli import; kardeş modül, app, feature ve derin @app-shared yasak.",
+    ),
+  },
+  {
+    files: ["src/app/**/*.ts"],
+    rules: patterns(
+      [
+        "../features/**",
+        "../shared/**",
+        "./shared/**",
+        "@features/*/**",
+        "@shared/*/**",
+        "@app-shared/*/**",
+      ],
+      "Katmanlar arası yalnızca modül alias'ı (@features/<ad>, @shared/<ad>, @app-shared/…/index); derin import yasak.",
     ),
   },
 );
