@@ -40,6 +40,20 @@ async function pressAt(page: Page, spot: Spot): Promise<void> {
   await page.mouse.down();
 }
 
+test("isabet veya çarpışma anında ekran görüntüsü alınır", async ({ page }) => {
+  const errors = await openFight(page);
+  const { width, height } = page.viewportSize() ?? { width: 1280, height: 720 };
+  const layout = layoutFightButtons(width, height);
+  await page.waitForFunction(() => (window.centralState.getState().fight?.playerHp ?? 100) < 100, {
+    timeout: 45_000,
+  });
+  await page.screenshot({ path: "test-results/shots/home-hit-moment.png" });
+  const slice = await fightSlice(page);
+  expect(slice?.playerHp).toBeLessThan(100);
+  expect(errors).toEqual([]);
+  await page.mouse.click(layout.restart.cx, layout.restart.cy);
+});
+
 test("dövüş sahnesi açılır ve konsolda hata yok", async ({ page }) => {
   const errors = await openFight(page);
   await page.screenshot({ path: "test-results/shots/home-start.png" });
@@ -119,7 +133,9 @@ test("üstteki küçük ve sonuç ekranındaki büyük Yeniden başlat dövüş�
   await page.waitForFunction(() => window.centralState.getState().fight?.status === "over", {
     timeout: 60_000,
   });
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(120);
+  await page.screenshot({ path: "test-results/shots/home-death-slowmo.png" });
+  await page.waitForTimeout(900);
   await page.screenshot({ path: "test-results/shots/home-result.png" });
   expect((await fightSlice(page))?.winner).not.toBeNull();
 
@@ -157,6 +173,11 @@ test.describe("dokunmatik telefon", () => {
     expect(await movePointer(page)).toBe(1);
     await page.screenshot({ path: "test-results/shots/home-phone.png" });
     await touch("touchEnd", []);
+    await expect.poll(() => movePointer(page)).toBe(0);
+
+    await touch("touchStart", [layout.left]);
+    await expect.poll(() => movePointer(page)).toBe(-1);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
     await expect.poll(() => movePointer(page)).toBe(0);
 
     await touch("touchStart", [layout.left]);

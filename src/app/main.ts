@@ -12,9 +12,7 @@ const fightScene = mountFightScene(app, window.centralState, fightMount);
 const detachKeyboard = attachFightKeyboard(window.centralState);
 
 app.ticker.add((ticker) => {
-  const dt = ticker.deltaMS / 1000;
-  fightMount.onFrame(dt);
-  fightScene.onFrame(dt);
+  fightScene.onFrame(ticker.deltaMS / 1000);
 });
 
 window.addEventListener("beforeunload", () => {

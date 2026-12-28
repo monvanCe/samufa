@@ -1,4 +1,5 @@
-import { Circle, Container, Graphics, Text, type FederatedPointerEvent } from "pixi.js";
+import { Circle, Container, Graphics, type FederatedPointerEvent } from "pixi.js";
+import { drawArrowButton, drawRestartButton, drawSwordButton } from "./draw-button-icons";
 
 type MovePointer = CentralState.FightSlice["input"]["movePointer"];
 type ButtonId = "left" | "right" | "attack" | "restart";
@@ -12,41 +13,25 @@ function pointerDirection(left: boolean, right: boolean): MovePointer {
   return left ? -1 : 1;
 }
 
-function drawCircleButton(g: Graphics, c: FightUi.ButtonCircle, active: boolean): void {
-  g.clear();
-  g.circle(c.cx, c.cy, c.r);
-  g.fill({ color: active ? 0x3a4f7a : 0x1a2138, alpha: 0.92 });
-  g.circle(c.cx, c.cy, c.r);
-  g.stroke({ width: 2, color: 0xffffff, alpha: active ? 0.5 : 0.22 });
-}
-
 /**
- * Ekran düğmeleri. Düğme Graphics'leri ve etiketleri bir kez kurulur; yerleşim değişince
- * yalnızca yeniden çizilir ve hitArea güncellenir. Etiketler olay almaz: aksi halde üstteki
- * Text, altındaki düğmenin dokunuşunu yutar.
+ * Ekran düğmeleri (çizilmiş simgeler). Etiket yok; dokunma iptalinde yürüme sıfırlanır.
  */
 export function createFightControls(
   centralState: CentralState.API,
   root: Container,
-  messages: FightUi.Messages,
 ): FightUi.Controls {
-  const held = { left: false, right: false };
+  const held = { left: false, right: false, attack: false };
   const container = new Container();
   container.eventMode = "passive";
   root.addChild(container);
 
   const buttons = {} as Record<ButtonId, Graphics>;
-  const labels = {} as Record<ButtonId, Text>;
   for (const id of BUTTON_IDS) {
     const g = new Graphics();
     g.eventMode = "static";
     g.cursor = "pointer";
     buttons[id] = g;
-    const t = new Text({ text: messages[id], style: { fill: 0xffffff, fontSize: 16 } });
-    t.anchor.set(0.5);
-    t.eventMode = "none";
-    labels[id] = t;
-    container.addChild(g, t);
+    container.addChild(g);
   }
 
   let layout: FightUi.ButtonLayout | null = null;
@@ -57,14 +42,21 @@ export function createFightControls(
     });
   };
 
+  const clearPointerHolds = (): void => {
+    held.left = false;
+    held.right = false;
+    centralState.setState({ fight: { input: { movePointer: 0 } } });
+    paint();
+  };
+
   const paint = (): void => {
     if (!layout) {
       return;
     }
-    drawCircleButton(buttons.left, layout.left, held.left);
-    drawCircleButton(buttons.right, layout.right, held.right);
-    drawCircleButton(buttons.attack, layout.attack, false);
-    drawCircleButton(buttons.restart, layout.restart, false);
+    drawArrowButton(buttons.left, layout.left, -1, held.left);
+    drawArrowButton(buttons.right, layout.right, 1, held.right);
+    drawSwordButton(buttons.attack, layout.attack, held.attack);
+    drawRestartButton(buttons.restart, layout.restart, false);
   };
 
   const bindHold = (id: "left" | "right"): void => {
@@ -92,7 +84,21 @@ export function createFightControls(
   bindHold("right");
   buttons.attack.on("pointerdown", (e: FederatedPointerEvent) => {
     e.stopPropagation();
+    held.attack = true;
+    paint();
     centralState.setState({ fight: { input: { attack: true } } });
+  });
+  buttons.attack.on("pointerup", () => {
+    held.attack = false;
+    paint();
+  });
+  buttons.attack.on("pointerupoutside", () => {
+    held.attack = false;
+    paint();
+  });
+  buttons.attack.on("pointercancel", () => {
+    held.attack = false;
+    paint();
   });
   buttons.restart.on("pointerdown", (e: FederatedPointerEvent) => {
     e.stopPropagation();
@@ -100,31 +106,30 @@ export function createFightControls(
   });
 
   const onBlur = (): void => {
-    if (!held.left && !held.right) {
-      return;
-    }
-    held.left = false;
-    held.right = false;
-    publishMove();
-    paint();
+    held.attack = false;
+    clearPointerHolds();
+  };
+  const onSystemCancel = (): void => {
+    clearPointerHolds();
   };
   window.addEventListener("blur", onBlur);
+  window.addEventListener("pointercancel", onSystemCancel);
+  window.addEventListener("touchcancel", onSystemCancel);
 
   return {
     container,
-    syncLayout(next, nextMessages) {
+    syncLayout(next) {
       layout = next;
       for (const id of BUTTON_IDS) {
         const c = next[id];
-        labels[id].text = nextMessages[id];
-        labels[id].style.fontSize = Math.max(14, Math.min(22, c.r * 0.36));
-        labels[id].position.set(c.cx, c.cy);
         buttons[id].hitArea = new Circle(c.cx, c.cy, c.r);
       }
       paint();
     },
     destroy() {
       window.removeEventListener("blur", onBlur);
+      window.removeEventListener("pointercancel", onSystemCancel);
+      window.removeEventListener("touchcancel", onSystemCancel);
       container.destroy({ children: true });
     },
   };
