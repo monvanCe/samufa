@@ -1,21 +1,144 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<coverage generated="1798402177229" clover="3.2.0">
-  <project timestamp="1798402177229" name="All files">
-    <metrics statements="9" coveredstatements="9" conditionals="0" coveredconditionals="0" methods="4" coveredmethods="4" elements="13" coveredelements="13" complexity="0" loc="9" ncloc="9" packages="1" files="2" classes="2"/>
-    <file name="math.ts" path="/tmp/s4/src/shared/math.ts">
-      <metrics statements="2" coveredstatements="2" conditionals="0" coveredconditionals="0" methods="2" coveredmethods="2"/>
-      <line num="1" count="1" type="stmt"/>
-      <line num="2" count="1" type="stmt"/>
-    </file>
-    <file name="rng.ts" path="/tmp/s4/src/shared/rng.ts">
-      <metrics statements="7" coveredstatements="7" conditionals="0" coveredconditionals="0" methods="2" coveredmethods="2"/>
-      <line num="3" count="3" type="stmt"/>
-      <line num="4" count="3" type="stmt"/>
-      <line num="5" count="106" type="stmt"/>
-      <line num="6" count="106" type="stmt"/>
-      <line num="7" count="106" type="stmt"/>
-      <line num="8" count="106" type="stmt"/>
-      <line num="9" count="106" type="stmt"/>
-    </file>
+<coverage generated="1798451917639" clover="3.2.0">
+  <project timestamp="1798451917639" name="All files">
+    <metrics statements="111" coveredstatements="100" conditionals="63" coveredconditionals="52" methods="25" coveredmethods="25" elements="199" coveredelements="177" complexity="0" loc="111" ncloc="111" packages="3" files="6" classes="6"/>
+    <package name="app.shared.central-state.services">
+      <metrics statements="21" coveredstatements="21" conditionals="7" coveredconditionals="7" methods="8" coveredmethods="8"/>
+      <file name="deepMerge.ts" path="/agent/repos/samufa/src/app/shared/central-state/services/deepMerge.ts">
+        <metrics statements="9" coveredstatements="9" conditionals="7" coveredconditionals="7" methods="2" coveredmethods="2"/>
+        <line num="2" count="10" type="cond" truecount="3" falsecount="0"/>
+        <line num="9" count="6" type="stmt"/>
+        <line num="10" count="6" type="stmt"/>
+        <line num="11" count="9" type="stmt"/>
+        <line num="12" count="9" type="stmt"/>
+        <line num="13" count="9" type="cond" truecount="4" falsecount="0"/>
+        <line num="14" count="1" type="stmt"/>
+        <line num="16" count="8" type="stmt"/>
+        <line num="19" count="6" type="stmt"/>
+      </file>
+      <file name="store.ts" path="/agent/repos/samufa/src/app/shared/central-state/services/store.ts">
+        <metrics statements="12" coveredstatements="12" conditionals="0" coveredconditionals="0" methods="6" coveredmethods="6"/>
+        <line num="3" count="1" type="stmt"/>
+        <line num="6" count="3" type="stmt"/>
+        <line num="7" count="3" type="stmt"/>
+        <line num="10" count="3" type="stmt"/>
+        <line num="11" count="2" type="stmt"/>
+        <line num="15" count="3" type="stmt"/>
+        <line num="17" count="2" type="stmt"/>
+        <line num="21" count="3" type="stmt"/>
+        <line num="25" count="3" type="stmt"/>
+        <line num="29" count="2" type="stmt"/>
+        <line num="30" count="2" type="stmt"/>
+        <line num="31" count="1" type="stmt"/>
+      </file>
+    </package>
+    <package name="app.shared.utils">
+      <metrics statements="28" coveredstatements="28" conditionals="11" coveredconditionals="11" methods="8" coveredmethods="8"/>
+      <file name="clock.ts" path="/agent/repos/samufa/src/app/shared/utils/clock.ts">
+        <metrics statements="19" coveredstatements="19" conditionals="11" coveredconditionals="11" methods="4" coveredmethods="4"/>
+        <line num="3" count="1" type="stmt"/>
+        <line num="6" count="11" type="cond" truecount="4" falsecount="0"/>
+        <line num="7" count="4" type="stmt"/>
+        <line num="12" count="30" type="cond" truecount="4" falsecount="0"/>
+        <line num="13" count="8" type="stmt"/>
+        <line num="15" count="22" type="stmt"/>
+        <line num="22" count="11" type="stmt"/>
+        <line num="23" count="11" type="stmt"/>
+        <line num="25" count="11" type="stmt"/>
+        <line num="27" count="30" type="stmt"/>
+        <line num="28" count="30" type="stmt"/>
+        <line num="29" count="30" type="stmt"/>
+        <line num="30" count="30" type="stmt"/>
+        <line num="31" count="30" type="stmt"/>
+        <line num="32" count="30" type="cond" truecount="2" falsecount="0"/>
+        <line num="33" count="5" type="stmt"/>
+        <line num="35" count="30" type="stmt"/>
+        <line num="36" count="77" type="stmt"/>
+        <line num="39" count="30" type="stmt"/>
+      </file>
+      <file name="math.ts" path="/agent/repos/samufa/src/app/shared/utils/math.ts">
+        <metrics statements="2" coveredstatements="2" conditionals="0" coveredconditionals="0" methods="2" coveredmethods="2"/>
+        <line num="1" count="1" type="stmt"/>
+        <line num="2" count="1" type="stmt"/>
+      </file>
+      <file name="rng.ts" path="/agent/repos/samufa/src/app/shared/utils/rng.ts">
+        <metrics statements="7" coveredstatements="7" conditionals="0" coveredconditionals="0" methods="2" coveredmethods="2"/>
+        <line num="3" count="3" type="stmt"/>
+        <line num="4" count="3" type="stmt"/>
+        <line num="5" count="106" type="stmt"/>
+        <line num="6" count="106" type="stmt"/>
+        <line num="7" count="106" type="stmt"/>
+        <line num="8" count="106" type="stmt"/>
+        <line num="9" count="106" type="stmt"/>
+      </file>
+    </package>
+    <package name="shared.moves.services">
+      <metrics statements="62" coveredstatements="51" conditionals="45" coveredconditionals="34" methods="9" coveredmethods="9"/>
+      <file name="validate.ts" path="/agent/repos/samufa/src/shared/moves/services/validate.ts">
+        <metrics statements="62" coveredstatements="51" conditionals="45" coveredconditionals="34" methods="9" coveredmethods="9"/>
+        <line num="1" count="1" type="stmt"/>
+        <line num="16" count="1" type="stmt"/>
+        <line num="20" count="10" type="stmt"/>
+        <line num="21" count="10" type="stmt"/>
+        <line num="26" count="10" type="stmt"/>
+        <line num="30" count="61" type="cond" truecount="3" falsecount="0"/>
+        <line num="34" count="285" type="cond" truecount="4" falsecount="0"/>
+        <line num="35" count="2" type="stmt"/>
+        <line num="37" count="283" type="stmt"/>
+        <line num="41" count="22" type="cond" truecount="4" falsecount="0"/>
+        <line num="42" count="2" type="stmt"/>
+        <line num="44" count="20" type="stmt"/>
+        <line num="48" count="22" type="cond" truecount="1" falsecount="1"/>
+        <line num="49" count="0" type="stmt"/>
+        <line num="51" count="22" type="stmt"/>
+        <line num="52" count="22" type="stmt"/>
+        <line num="53" count="248" type="stmt"/>
+        <line num="55" count="20" type="stmt"/>
+        <line num="59" count="24" type="cond" truecount="1" falsecount="1"/>
+        <line num="60" count="0" type="stmt"/>
+        <line num="62" count="24" type="stmt"/>
+        <line num="63" count="24" type="cond" truecount="4" falsecount="0"/>
+        <line num="64" count="2" type="stmt"/>
+        <line num="66" count="22" type="stmt"/>
+        <line num="67" count="22" type="stmt"/>
+        <line num="71" count="3" type="cond" truecount="1" falsecount="1"/>
+        <line num="72" count="0" type="stmt"/>
+        <line num="74" count="3" type="stmt"/>
+        <line num="75" count="3" type="cond" truecount="3" falsecount="1"/>
+        <line num="76" count="0" type="stmt"/>
+        <line num="78" count="3" type="stmt"/>
+        <line num="79" count="3" type="cond" truecount="4" falsecount="0"/>
+        <line num="80" count="2" type="stmt"/>
+        <line num="82" count="1" type="stmt"/>
+        <line num="86" count="12" type="cond" truecount="1" falsecount="1"/>
+        <line num="87" count="0" type="stmt"/>
+        <line num="90" count="12" type="stmt"/>
+        <line num="91" count="12" type="stmt"/>
+        <line num="92" count="12" type="stmt"/>
+        <line num="93" count="12" type="cond" truecount="1" falsecount="1"/>
+        <line num="94" count="0" type="stmt"/>
+        <line num="97" count="10" type="cond" truecount="1" falsecount="1"/>
+        <line num="98" count="0" type="stmt"/>
+        <line num="100" count="10" type="cond" truecount="1" falsecount="1"/>
+        <line num="101" count="0" type="stmt"/>
+        <line num="104" count="10" type="stmt"/>
+        <line num="105" count="10" type="stmt"/>
+        <line num="106" count="24" type="stmt"/>
+        <line num="109" count="6" type="cond" truecount="1" falsecount="1"/>
+        <line num="110" count="0" type="stmt"/>
+        <line num="112" count="6" type="stmt"/>
+        <line num="113" count="6" type="cond" truecount="1" falsecount="1"/>
+        <line num="114" count="0" type="stmt"/>
+        <line num="117" count="6" type="stmt"/>
+        <line num="118" count="8" type="cond" truecount="2" falsecount="0"/>
+        <line num="119" count="2" type="stmt"/>
+        <line num="123" count="4" type="cond" truecount="1" falsecount="1"/>
+        <line num="124" count="0" type="stmt"/>
+        <line num="126" count="4" type="stmt"/>
+        <line num="127" count="4" type="stmt"/>
+        <line num="128" count="3" type="stmt"/>
+        <line num="131" count="2" type="stmt"/>
+      </file>
+    </package>
   </project>
 </coverage>

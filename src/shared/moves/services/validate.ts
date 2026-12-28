@@ -1,6 +1,4 @@
-import type { Keyframe, Move, MoveEvent, Pose } from "./schema";
-
-const POSE_KEYS: readonly (keyof Pose)[] = [
+const POSE_KEYS: readonly (keyof Moves.Pose)[] = [
   "x",
   "y",
   "crouch",
@@ -15,7 +13,7 @@ const POSE_KEYS: readonly (keyof Pose)[] = [
   "rot",
 ];
 
-const EVENT_KINDS: ReadonlySet<MoveEvent["kind"]> = new Set(["clash", "kick", "dust"]);
+const EVENT_KINDS: ReadonlySet<Moves.EventKind> = new Set(["clash", "kick", "dust"]);
 
 export class MoveValidationError extends Error {
   constructor(message: string) {
@@ -46,18 +44,18 @@ function requireNonEmptyString(value: unknown, path: string): string {
   return value;
 }
 
-function validatePose(value: unknown, path: string): Pose {
+function validatePose(value: unknown, path: string): Moves.Pose {
   if (!isPlainObject(value)) {
     fail(path, "expected object");
   }
-  const pose = {} as Pose;
+  const pose = {} as Moves.Pose;
   for (const key of POSE_KEYS) {
     pose[key] = requireFiniteNumber(value[key], `${path}.${key}`);
   }
   return pose;
 }
 
-function validateKeyframe(value: unknown, path: string): Keyframe {
+function validateKeyframe(value: unknown, path: string): Moves.Keyframe {
   if (!isPlainObject(value)) {
     fail(path, "expected object");
   }
@@ -69,7 +67,7 @@ function validateKeyframe(value: unknown, path: string): Keyframe {
   return { t, pose };
 }
 
-function validateEvent(value: unknown, path: string): MoveEvent {
+function validateEvent(value: unknown, path: string): Moves.MoveEvent {
   if (!isPlainObject(value)) {
     fail(path, "expected object");
   }
@@ -78,13 +76,13 @@ function validateEvent(value: unknown, path: string): MoveEvent {
     fail(`${path}.t`, "expected number in [0, 1]");
   }
   const kind = value.kind;
-  if (typeof kind !== "string" || !EVENT_KINDS.has(kind as MoveEvent["kind"])) {
+  if (typeof kind !== "string" || !EVENT_KINDS.has(kind as Moves.EventKind)) {
     fail(`${path}.kind`, 'expected "clash", "kick", or "dust"');
   }
-  return { t, kind: kind as MoveEvent["kind"] };
+  return { t, kind: kind as Moves.EventKind };
 }
 
-export function validateMove(input: unknown): Move {
+export function validateMove(input: unknown): Moves.Move {
   if (!isPlainObject(input)) {
     fail("move", "expected object");
   }
@@ -103,7 +101,7 @@ export function validateMove(input: unknown): Move {
     fail("keyframes", "expected at least 2 elements");
   }
 
-  const keyframes: Keyframe[] = [];
+  const keyframes: Moves.Keyframe[] = [];
   for (let i = 0; i < input.keyframes.length; i++) {
     keyframes.push(validateKeyframe(input.keyframes[i], `keyframes[${i}]`));
   }
@@ -125,7 +123,7 @@ export function validateMove(input: unknown): Move {
   if (!Array.isArray(input.events)) {
     fail("events", "expected array");
   }
-  const events: MoveEvent[] = [];
+  const events: Moves.MoveEvent[] = [];
   for (let i = 0; i < input.events.length; i++) {
     events.push(validateEvent(input.events[i], `events[${i}]`));
   }

@@ -8,7 +8,18 @@
     "skipLibCheck": true,
     "lib": ["ES2022", "DOM"],
     "types": ["vite/client"],
-    "isolatedModules": true
+    "isolatedModules": true,
+    "ignoreDeprecations": "6.0",
+    "baseUrl": ".",
+    "paths": {
+      "@app-shared/*": ["src/app/shared/*"],
+      "@features/fight": ["src/features/fight/index.ts"],
+      "@features/editor": ["src/features/editor/index.ts"],
+      "@shared/moves": ["src/shared/moves/index.ts"],
+      "@shared/characters": ["src/shared/characters/index.ts"],
+      "@shared/camera": ["src/shared/camera/index.ts"],
+      "@shared/effects": ["src/shared/effects/index.ts"]
+    }
   },
   "include": ["src", "tests", "vite.config.ts", "playwright.config.ts"]
 }

@@ -16,4 +16,4 @@ Roller: **Claude = direktör** (plan, inceleme, birleştirme). **Cursor ajanlar�
 - İş akışı: `docs/pipeline.md` · Kart şablonu: `docs/task-card-template.md`
 
 ## Yapı
-`src/app` (giriş) · `src/features/<ad>` (fight, characters, moves, editor, camera, effects) · `src/shared` · import sınırlarını ESLint zorlar.
+`src/app` (iskelet) · `src/app/shared` (utils, types, central-state) · `src/shared/<ad>` (moves, characters, camera, effects) · `src/features/<ad>` (fight, editor) · import sınırlarını ESLint zorlar; katmanlar arası alias (`@app-shared`, `@shared/<ad>`, `@features/<ad>`).

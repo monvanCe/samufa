@@ -1,9 +1,27 @@
 ---
-description: Feature klasör ve import sınırları
+description: Katman yapısı ve import sınırları
 globs: src/**/*.ts
-alwaysApply: false
+alwaysApply: true
 ---
-- Her özellik src/features/<ad>/ altında yaşar, dışarıya yalnızca index.ts açar.
-- Başka feature'a yalnızca '../<feature>' ile bağlan; derin import yasak (ESLint zorlar).
-- shared/ hiçbir feature'a veya app'e bağlanmaz.
-- app/ yalnızca feature index.ts dosyalarını birleştirir.
+## Katmanlar
+- `src/app`: iskelet (bootstrap, listener/bridge). `main.ts` yerinde kalır.
+- `src/app/shared`: ortak temel (`utils`, `types`, `central-state`, `ui`, `assets`).
+- `src/shared/<ad>`: mount edilmeyen izole modüller (`moves`, `characters`, `camera`, `effects`).
+- `src/features/<ad>`: mount edilen modüller (`fight`, `editor`).
+- `src/shared` köküne dosya konmaz; `math` / `rng` / `clock` → `src/app/shared/utils`.
+
+## Import
+- Katmanlar arası yalnızca alias: `@app-shared/…`, `@shared/<ad>`, `@features/<ad>` (modül `index.ts`).
+- `app` → `app/shared`, `shared/*`, `features/*`. `features` → `shared/*`, `app/shared`. `shared` → yalnızca `app/shared` + dış paketler.
+- Feature ↔ feature ve shared ↔ shared yasak (ESLint).
+- Modül kökünde yalnızca `index.ts`; iç klasörler: `types`, `hooks`, `services`, `utils`, `assets`, `localization`, `components`, `store`, `consts` (iç içe alt klasör yok).
+
+## Yeni dosya nereye?
+1. Giriş / bootstrap → `src/app`
+2. Ortak util, tip, state → `src/app/shared/<alan>/`
+3. Bağımsız veri/domain (hamle, karakter, kamera, efekt) → `src/shared/<ad>/`
+4. Oyunda mount edilen özellik → `src/features/<ad>/`
+5. Global tipler → ilgili modülün `types/*.d.ts` (namespace ile); ortak tipler `app/shared/types`
+
+## Tipler
+- `types/*.d.ts`; dosyada import/export yok. `Moves.Pose` gibi namespace kullan.
