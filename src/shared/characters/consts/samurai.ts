@@ -7,6 +7,13 @@ export const PLAYER_SAMURAI: Characters.Definition = {
     sash: 0xe8a13a,
     edge: 0xff6a5a,
     skin: 0xd9a98a,
+    trim: 0xc9a04a,
+    armor: 0x1b1d29,
+    armorDark: 0x3a111c,
+    pattern: 0xb8505c,
+    headgear: 0x23141a,
+    wrap: 0xe8a13a,
+    cape: 0x6e1f33,
   },
 };
 
@@ -19,5 +26,12 @@ export const BOT_SAMURAI: Characters.Definition = {
     sash: 0xd9e6ff,
     edge: 0x7fd4ff,
     skin: 0xd9a98a,
+    trim: 0xc9a04a,
+    armor: 0x1b1d29,
+    armorDark: 0x3a111c,
+    pattern: 0x5573c4,
+    headgear: 0x8d7748,
+    wrap: 0xd9e6ff,
+    cape: 0x1e3566,
   },
 };

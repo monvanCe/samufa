@@ -2,6 +2,7 @@ declare namespace Camera {
   interface State {
     centerX: number;
     centerY: number;
+    /** Tasarım pikselinin ekran pikseli karşılığı (gövde ölçeği). */
     zoom: number;
     rotation: number;
   }
@@ -11,6 +12,8 @@ declare namespace Camera {
     viewHeight: number;
     playerX: number;
     botX: number;
+    /** Bir dünya biriminin tasarım pikseli karşılığı. */
+    pxPerUnit: number;
     prev: State;
     dt: number;
   }

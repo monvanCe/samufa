@@ -5,6 +5,8 @@ const TIMING: Characters.SkeletonTiming = {
   hitTime: 0.25,
   clashDuration: 0.3,
   recoverDuration: 0.35,
+  whiffRecoverDuration: 0.9,
+  hitStunDuration: 0.6,
 };
 
 describe("skeleton", () => {

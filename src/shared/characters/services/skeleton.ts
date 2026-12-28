@@ -29,7 +29,7 @@ function attackBlend(phaseTime: number, hitTime: number): number {
 const ATTACK_POSE: Characters.PoseParams = {
   crouch: 34,
   lean: 0.55,
-  swordAngle: 0.55,
+  swordAngle: -0.15,
   handX: 52,
   handY: 14,
   frontFootX: 66,
@@ -53,14 +53,14 @@ const WIND_POSE: Characters.PoseParams = {
 };
 
 const HIT_POSE: Characters.PoseParams = {
-  crouch: 40,
+  crouch: 34,
   lean: -0.5,
   swordAngle: 1.9,
   handX: -8,
   handY: 12,
   frontFootX: 40,
-  frontFootY: -14,
-  backFootX: -52,
+  frontFootY: -4,
+  backFootX: -38,
   backFootY: 0,
   spin: 0,
 };
@@ -72,9 +72,9 @@ const DEAD_POSE: Characters.PoseParams = {
   handX: 6,
   handY: 20,
   frontFootX: 26,
-  frontFootY: -20,
+  frontFootY: 0,
   backFootX: -20,
-  backFootY: -26,
+  backFootY: 0,
   spin: 0,
 };
 
@@ -85,9 +85,9 @@ const MOVE_POSE: Characters.PoseParams = {
   handX: 40,
   handY: 4,
   frontFootX: 56,
-  frontFootY: -6,
+  frontFootY: -4,
   backFootX: -58,
-  backFootY: -22,
+  backFootY: -8,
   spin: 0,
 };
 
@@ -130,8 +130,12 @@ export function poseForPhase(input: Characters.SkeletonInput): Characters.PosePa
   if (phase === "clash") {
     return lerpPose(GUARD, HIT_POSE, clamp(phaseTime / timing.clashDuration, 0, 1));
   }
+  if (phase === "hit") {
+    return lerpPose(HIT_POSE, GUARD, clamp(phaseTime / timing.hitStunDuration, 0, 1));
+  }
   if (phase === "recover") {
-    return lerpPose(HIT_POSE, GUARD, clamp(phaseTime / timing.recoverDuration, 0, 1));
+    const duration = input.whiffed ? timing.whiffRecoverDuration : timing.recoverDuration;
+    return lerpPose(ATTACK_POSE, GUARD, clamp(phaseTime / duration, 0, 1));
   }
   return GUARD;
 }
