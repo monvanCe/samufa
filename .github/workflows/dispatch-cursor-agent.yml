@@ -2,30 +2,46 @@ name: dispatch-cursor-agent
 on:
   issues:
     types: [labeled]
+  pull_request:
+    types: [labeled]
 permissions:
+  contents: read
   issues: write
+  pull-requests: write
 jobs:
   dispatch:
-    if: github.event.label.name == 'agent'
+    if: startsWith(github.event.label.name, 'agent')
     runs-on: ubuntu-latest
     steps:
-      - name: Launch Cursor cloud agent
+      - uses: actions/checkout@v4
+      - name: Rolü seç ve Cursor ajanını başlat
         env:
           CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
           GH_TOKEN: ${{ github.token }}
-          TITLE: ${{ github.event.issue.title }}
-          BODY: ${{ github.event.issue.body }}
-          NUM: ${{ github.event.issue.number }}
+          LABEL: ${{ github.event.label.name }}
+          TITLE: ${{ github.event.issue.title || github.event.pull_request.title }}
+          BODY: ${{ github.event.issue.body || github.event.pull_request.body }}
+          NUM: ${{ github.event.issue.number || github.event.pull_request.number }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
           REPO: ${{ github.repository }}
         run: |
-          PROMPT=$(printf 'Önce AGENTS.md ve docs/ dosyalarını oku. Görev kartı (issue #%s):\n\n# %s\n\n%s\n\nKurallara uy, küçük bir PR aç. PR açıklamasına "Closes #%s" yaz.' "$NUM" "$TITLE" "$BODY" "$NUM")
-          PAYLOAD=$(jq -n --arg p "$PROMPT" --arg u "https://github.com/$REPO" '{prompt:{text:$p},repos:[{url:$u,startingRef:"main"}],autoCreatePR:true}')
+          ROLE="build"
+          case "$LABEL" in agent:*) ROLE="${LABEL#agent:}";; esac
+          ROLE_JSON=$(jq -c --arg r "$ROLE" '.[$r] // empty' .cursor/roles.json)
+          if [ -z "$ROLE_JSON" ]; then echo "rol yok: $ROLE (etiket: $LABEL), atlanıyor"; exit 0; fi
+          PREFIX=$(echo "$ROLE_JSON" | jq -r '.prefix')
+          PROMPT=$(printf '%s\n\nÖnce AGENTS.md ve docs/ dosyalarını oku. Kaynak #%s:\n\n# %s\n\n%s\n\nPR açarsan açıklamasına "Closes #%s" yaz.' "$PREFIX" "$NUM" "$TITLE" "$BODY" "$NUM")
+          NAME=$(printf '[%s] #%s %s' "$ROLE" "$NUM" "$TITLE" | cut -c1-100)
+          PAYLOAD=$(jq -n --arg p "$PROMPT" --arg n "$NAME" --arg u "https://github.com/$REPO" --arg pr "$PR_URL" --argjson role "$ROLE_JSON" '
+            {prompt:{text:$p}, name:$n, model:$role.model, mode:$role.mode, autoCreatePR:$role.autoCreatePR,
+             repos:[ {url:$u} + (if $pr != "" then {prUrl:$pr} else {startingRef:"main"} end) ]}
+            + (if $role.workOnCurrentBranch then {workOnCurrentBranch:true} else {} end)')
           RESP=$(curl -sS -w '\n%{http_code}' -u "$CURSOR_API_KEY:" -H 'Content-Type: application/json' -d "$PAYLOAD" https://api.cursor.com/v1/agents)
           CODE=$(echo "$RESP" | tail -n1); JSON=$(echo "$RESP" | sed '$d')
           if [ "$CODE" -ge 200 ] && [ "$CODE" -lt 300 ]; then
             URL=$(echo "$JSON" | jq -r '.agent.url // .url // empty')
-            gh issue comment "$NUM" --repo "$REPO" --body "Cursor ajanı başlatıldı: $URL"
+            gh issue comment "$NUM" --repo "$REPO" --body "Cursor ajanı başlatıldı (rol: $ROLE): $URL"
           else
-            gh issue comment "$NUM" --repo "$REPO" --body "Cursor ajanı başlatılamadı (HTTP $CODE): $(echo "$JSON" | head -c 400)"
+            gh issue comment "$NUM" --repo "$REPO" --body "Cursor ajanı başlatılamadı (rol: $ROLE, HTTP $CODE): $(echo "$JSON" | head -c 400)"
             exit 1
           fi
