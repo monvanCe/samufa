@@ -39,12 +39,7 @@ function createDefaultSlice(): CentralState.FightSlice {
   };
 }
 
-export interface FightMount {
-  onFrame(frameSeconds: number): void;
-  destroy(): void;
-}
-
-export function mountFight(centralState: CentralState.API, seed: number): FightMount {
+export function mountFight(centralState: CentralState.API, seed: number): Fight.Mount {
   const fight = createFight(seed);
   const stepper = createFixedStepper(STEP);
   let lastSummary: FightSummary = summaryFromFight(fight.getState());

@@ -1,8 +1,8 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
 import { createCentralState } from "@app-shared/central-state";
-import { attachFightKeyboard, type FightKeyboardTarget } from "./fight-keyboard";
+import { attachFightKeyboard } from "./fight-keyboard";
 
-function createKeyboardTarget(): FightKeyboardTarget & { emit(type: string, event: Event): void } {
+function createKeyboardTarget(): Keyboard.Target & { emit(type: string, event: Event): void } {
   const handlers = new Map<string, Set<(event: Event) => void>>();
   return {
     addEventListener(type: string, handler: (event: Event) => void) {

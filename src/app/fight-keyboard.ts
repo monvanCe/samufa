@@ -3,11 +3,6 @@ const RIGHT_KEYS = new Set(["d", "D", "ArrowRight"]);
 const ATTACK_KEYS = new Set(["j", "J", " ", "Spacebar"]);
 const RELOAD_KEYS = new Set(["r", "R"]);
 
-export type FightKeyboardTarget = Pick<
-  Window,
-  "addEventListener" | "removeEventListener" | "dispatchEvent"
->;
-
 function isFightAttackKey(key: string): boolean {
   return ATTACK_KEYS.has(key);
 }
@@ -44,7 +39,7 @@ function patchFight(
 
 export function attachFightKeyboard(
   centralState: CentralState.API,
-  target: FightKeyboardTarget = window,
+  target: Keyboard.Target = window,
 ): () => void {
   const pressed = new Set<string>();
 

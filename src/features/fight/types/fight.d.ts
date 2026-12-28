@@ -34,4 +34,9 @@ declare namespace Fight {
     decide(dt: number, state: State): Input;
     reset(): void;
   }
+
+  interface Mount {
+    onFrame(frameSeconds: number): void;
+    destroy(): void;
+  }
 }
