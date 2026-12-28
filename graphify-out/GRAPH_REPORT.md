@@ -1,17 +1,17 @@
 # Graph Report - samufa  (2026-12-28)
 
 ## Corpus Check
-- 137 files · ~29,266 words
+- 137 files · ~29,623 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: .mdc 5, (none) 3)
 
 ## Summary
-- 806 nodes · 1420 edges · 52 communities (33 shown, 19 thin omitted)
+- 806 nodes · 1422 edges · 52 communities (33 shown, 19 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 9 edges (avg confidence: 0.81)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `120ff04f`
+- Built from commit: `0d510787`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -238,6 +238,6 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `mountFightScene()` connect `mountFightScene` to `vitest`, `createCentralState`, `clamp`, `scene-mount.ts`, `draw-samurai.ts`, `createFightControls`, `camera/index.ts`, `fight-keyboard.ts`, `draw-background.ts`?**
   _High betweenness centrality (0.033) - this node is a cross-community bridge._
 - **Should `createCentralState` be split into smaller, more focused modules?**
-  _Cohesion score 0.05520614954577219 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05660377358490566 - nodes in this community are weakly interconnected._
 - **Should `clamp` be split into smaller, more focused modules?**
   _Cohesion score 0.08865248226950355 - nodes in this community are weakly interconnected._

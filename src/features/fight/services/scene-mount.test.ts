@@ -1,6 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Circle, Container, Rectangle, type Container as PixiContainer } from "pixi.js";
+import {
+  Circle,
+  Container,
+  Graphics,
+  Point,
+  Rectangle,
+  type Container as PixiContainer,
+} from "pixi.js";
 import { createCentralState } from "@app-shared/central-state";
+import { layoutFightButtons } from "../components/button-layout";
 import { mountFight } from "./mount";
 import { mountFightScene } from "./scene-mount";
 
@@ -106,6 +114,39 @@ describe("mountFightScene", () => {
     resize(900, 500);
     inside(900, 500);
     expect(hitAreas(app.stage).map((a) => bounds(a).right)).not.toEqual(before);
+
+    scene.destroy();
+    fightMount.destroy();
+  });
+
+  it("yeniden yerleşimde restart simgesi eski piksel konumunda çizili kalmaz", () => {
+    vi.stubGlobal("window", {
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      matchMedia: () => ({ matches: false }),
+    });
+    const cs = createCentralState();
+    const fightMount = mountFight(cs, 2);
+    const { app, resize } = createApp(1280, 720);
+    const scene = mountFightScene(app as never, cs, fightMount);
+    scene.onFrame(1 / 60);
+
+    const large = layoutFightButtons(1280, 720);
+    resize(900, 500);
+    scene.onFrame(1 / 60);
+    const small = layoutFightButtons(900, 500);
+
+    const hud = app.stage.children[2] as Container;
+    const controlRoot = hud.children.find(
+      (c): c is Container =>
+        c instanceof Container &&
+        c.children.length === 4 &&
+        c.children.every((ch) => ch instanceof Graphics),
+    );
+    expect(controlRoot).toBeDefined();
+    const g = controlRoot!.children[3] as Graphics;
+    expect(g.containsPoint(new Point(large.restart.cx, large.restart.cy))).toBe(false);
+    expect(g.containsPoint(new Point(small.restart.cx, small.restart.cy))).toBe(true);
 
     scene.destroy();
     fightMount.destroy();

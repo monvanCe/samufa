@@ -1,6 +1,6 @@
 import "pixi.js/events";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Circle, Container, EventBoundary, Graphics } from "pixi.js";
+import { Circle, Container, EventBoundary, Graphics, Point } from "pixi.js";
 import { createCentralState } from "@app-shared/central-state";
 import { layoutFightButtons } from "./button-layout";
 import { createFightControls } from "./fight-controls";
@@ -126,6 +126,50 @@ describe("createFightControls", () => {
       buttons.left,
     );
     destroy();
+  });
+
+  it("yeniden boyutlandırınca düğme çizimi eski konumda kalmaz", () => {
+    const cs = createCentralState();
+    cs.setState({
+      fight: {
+        status: "fighting",
+        winner: null,
+        time: 0,
+        playerHp: 100,
+        botHp: 100,
+        input: { moveKeyboard: 0, movePointer: 0, attack: false },
+        reload: false,
+      },
+    });
+    const root = new Container();
+    const controls = createFightControls(cs, root);
+    const large = layoutFightButtons(1280, 720);
+    const small = layoutFightButtons(900, 500);
+    controls.syncLayout(large);
+    controls.syncLayout(small);
+
+    const graphics = controls.container.children.filter(
+      (c): c is Graphics => c instanceof Graphics,
+    );
+    expect(graphics).toHaveLength(4);
+    expect(graphics.every((g) => g instanceof Graphics)).toBe(true);
+    const restartG = graphics[3]!;
+    const byId = {
+      left: graphics[0]!,
+      right: graphics[1]!,
+      attack: graphics[2]!,
+      restart: restartG,
+    };
+    expect(restartG.containsPoint(new Point(large.restart.cx, large.restart.cy))).toBe(false);
+    expect(restartG.containsPoint(new Point(small.restart.cx, small.restart.cy))).toBe(true);
+    for (const id of ["left", "right", "attack", "restart"] as const) {
+      const c = small[id];
+      expect(byId[id].containsPoint(new Point(c.cx, c.cy)), id).toBe(true);
+      expect(byId[id].containsPoint(new Point(large[id].cx, large[id].cy)), `${id} stale`).toBe(
+        false,
+      );
+    }
+    controls.destroy();
   });
 
   it("sistem touchcancel sonrası movePointer sıfır", () => {

@@ -17,6 +17,7 @@ export function drawArrowButton(
   direction: -1 | 1,
   active: boolean,
 ): void {
+  g.clear();
   circleButton(g, c.cx, c.cy, c.r, active);
   const w = c.r * 0.38;
   const x0 = c.cx - direction * w * 0.25;
@@ -29,6 +30,7 @@ export function drawArrowButton(
 
 /** Sağ üste bakan çapraz katana: kabza, kabza sargısı, siper (tsuba) ve hafif sivrilen bıçak. */
 export function drawSwordButton(g: Graphics, c: FightUi.ButtonCircle, active: boolean): void {
+  g.clear();
   circleButton(g, c.cx, c.cy, c.r, active);
   const alpha = active ? 1 : 0.88;
   const len = c.r * 1.5;
@@ -75,6 +77,7 @@ export function drawSwordButton(g: Graphics, c: FightUi.ButtonCircle, active: bo
 }
 
 export function drawRestartButton(g: Graphics, c: FightUi.ButtonCircle, active: boolean): void {
+  g.clear();
   circleButton(g, c.cx, c.cy, c.r, active);
   const s = c.r * 0.42;
   const radius = s * 0.65;
