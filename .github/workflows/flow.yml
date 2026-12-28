@@ -1,0 +1,46 @@
+name: flow
+on:
+  push:
+    branches: [main, "cursor/**"]
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: flow-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  flow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install graphifyy==0.9.137
+      - name: main'i dala al (yalnızca akış dosyaları çakışırsa otomatik çöz)
+        if: github.ref_name != 'main'
+        run: |
+          git config user.name "flow-bot"; git config user.email "flow-bot@users.noreply.github.com"
+          if ! git merge --no-edit origin/main; then
+            OTHER=$(git diff --name-only --diff-filter=U | grep -vE '^(graphify-out/|docs/CODEMAP.md)' || true)
+            if [ -n "$OTHER" ]; then git merge --abort; echo "kod çakışması var, main alınmadı"; else
+              git diff --name-only --diff-filter=U | xargs git checkout --theirs --
+              git add graphify-out docs/CODEMAP.md; git commit --no-edit; fi
+          fi
+      - name: Akışı koddan yeniden üret
+        run: |
+          graphify update .
+          node scripts/codemap.mjs
+      - name: Değiştiyse commit et
+        run: |
+          git config user.name "flow-bot"; git config user.email "flow-bot@users.noreply.github.com"
+          git add docs/CODEMAP.md graphify-out/GRAPH_REPORT.md
+          git diff --cached --quiet || git commit -qm "chore(flow): akışı güncelle"
+          [ "$(git rev-parse HEAD)" = "$GITHUB_SHA" ] && exit 0
+          git push origin "HEAD:$GITHUB_REF_NAME"
+          echo pushed=1 >> "$GITHUB_ENV"
+      - name: Bot commit'i için CI'ı tetikle
+        if: env.pushed == '1' && github.ref_name != 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --ref "$GITHUB_REF_NAME"
