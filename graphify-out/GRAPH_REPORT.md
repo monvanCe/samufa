@@ -1,17 +1,17 @@
 # Graph Report - samufa  (2026-12-28)
 
 ## Corpus Check
-- 60 files · ~5,447 words
+- 60 files · ~5,426 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: .mdc 5, (none) 3)
 
 ## Summary
-- 314 nodes · 337 edges · 39 communities (21 shown, 18 thin omitted)
+- 312 nodes · 335 edges · 39 communities (21 shown, 18 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 1 edges (avg confidence: 0.5)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7a68d1cb`
+- Built from commit: `e13bd4bd`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -49,7 +49,7 @@
 
 ## God Nodes (most connected - your core abstractions)
 1. `scripts` - 15 edges
-2. `compilerOptions` - 13 edges
+2. `compilerOptions` - 11 edges
 3. `env` - 9 edges
 4. `steps` - 9 edges
 5. `vitest` - 9 edges
@@ -73,8 +73,8 @@ Cohesion: 0.08
 Nodes (28): dependencies, pixi.js@^8.24.0, devDependencies, eslint@^10.17.0, @eslint/js@^10.0.1, knip@^6.59.0, lefthook@^2.3.3, @playwright/test@^1.66.1 (+20 more)
 
 ### Community 1 - "compilerOptions"
-Cohesion: 0.07
-Nodes (21): compilerOptions, baseUrl, ignoreDeprecations, isolatedModules, lib, module, moduleResolution, noUncheckedIndexedAccess (+13 more)
+Cohesion: 0.08
+Nodes (19): compilerOptions, isolatedModules, lib, module, moduleResolution, noUncheckedIndexedAccess, paths, skipLibCheck (+11 more)
 
 ### Community 2 - "vitest"
 Cohesion: 0.17
@@ -159,13 +159,13 @@ Nodes (3): Kabul edilen kararlar, Katmanlı klasör yapısı, Mimari (KABUL EDİ
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `vitest` connect `vitest` to `package.json`, `validate.ts`, `deepMerge`?**
-  _High betweenness centrality (0.105) - this node is a cross-community bridge._
+  _High betweenness centrality (0.103) - this node is a cross-community bridge._
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.08333333333333333 - nodes in this community are weakly interconnected._
 - **Why does `scripts` connect `scripts` to `package.json`?**
   _High betweenness centrality (0.033) - this node is a cross-community bridge._
 - **Should `compilerOptions` be split into smaller, more focused modules?**
-  _Cohesion score 0.07407407407407407 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08 - nodes in this community are weakly interconnected._
 - **Should `steps` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._
 - **Should `on` be split into smaller, more focused modules?**
