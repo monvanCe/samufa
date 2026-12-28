@@ -25,7 +25,7 @@
 - `src/features/fight/localization/messages.ts`: fightMessages
 - `src/features/fight/services/bot.ts`: createBot
 - `src/features/fight/services/combine-move.ts`: combineMove
-- `src/features/fight/services/fight-events.ts`: FightSceneEvent, detectFightEvents, victimSide, contactLayerY, worldToLayerX
+- `src/features/fight/services/fight-events.ts`: FightSceneEvent, detectFightEvents, victimSide, worldToLayerX
 - `src/features/fight/services/fight.ts`: createFight
 - `src/features/fight/services/mount.ts`: mountFight
 - `src/features/fight/services/rules.ts`: createInitialState, cloneState, advance
@@ -37,7 +37,7 @@
 - `src/features/fight/utils/color.ts`: lerpColor
 - `src/shared/camera/index.ts`
 - `src/shared/camera/services/compute.ts`: initialFightCamera, fitFightZoom, computeFightCamera, worldUnitScale
-- `src/shared/camera/services/feel.ts`: createCameraFeel, resetCameraFeel, reactCamera, advanceCameraFeel
+- `src/shared/camera/services/feel.ts`: CLASH_ZOOM, HIT_ZOOM, DEATH_ZOOM, createCameraFeel, resetCameraFeel, reactCamera, advanceCameraFeel
 - `src/shared/camera/types/camera.d.ts`
 - `src/shared/characters/consts/geometry.ts`: PX_PER_UNIT, GROUND_OFFSET_PX, MAX_FOOT_LIFT_PX, TORSO_HALF_WIDTH_PX, SWORD_REACH_PX
 - `src/shared/characters/consts/samurai.ts`: PLAYER_SAMURAI, BOT_SAMURAI
@@ -48,11 +48,14 @@
 - `src/shared/characters/services/rig.ts`: computeRig
 - `src/shared/characters/services/skeleton.ts`: poseForPhase, joint, lockedSwordAngle
 - `src/shared/characters/types/characters.d.ts`
-- `src/shared/effects/consts/pool.ts`: MAX_PARTICLES, MAX_RINGS, TRAIL_POINTS
+- `src/shared/effects/consts/pool.ts`: MAX_PARTICLES, MAX_RINGS, MAX_GLOWS, MAX_STREAKS, MAX_GHOSTS, TRAIL_POINTS
 - `src/shared/effects/index.ts`
-- `src/shared/effects/services/draw-effects.ts`: drawEffects
-- `src/shared/effects/services/spawn.ts`: sparkBurst, spawnRing, addFlash, addShake
-- `src/shared/effects/services/update.ts`: resetTrailCooldown, maybePushSwordTrail, updateEffects, shakeOffset
+- `src/shared/effects/services/contact.ts`: closestPoints, clashContact, hitContact
+- `src/shared/effects/services/create-view.ts`: EffectsView, createEffectsView
+- `src/shared/effects/services/glow-texture.ts`: radialGlowPixels
+- `src/shared/effects/services/spawn.ts`: sparkBurst, spawnRing, contactBurst, victimGlow, addShake, emitAttackBlur
+- `src/shared/effects/services/trail.ts`: MAX_SWEEP_STEP, createTrail, sweepSegments, updateSwordTrail, decayTrails, trailPairs
+- `src/shared/effects/services/update.ts`: updateEffects, shakeOffset
 - `src/shared/effects/services/world.ts`: createEffectsWorld, resetEffectsWorld
 - `src/shared/effects/types/effects.d.ts`
 - `src/shared/moves/index.ts`
