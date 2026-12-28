@@ -13,5 +13,5 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           CODE=$(curl -sS -o models.json -w '%{http_code}' -u "$CURSOR_API_KEY:" https://api.cursor.com/v1/models)
-          { echo "HTTP $CODE"; echo '```json'; head -c 12000 models.json; echo; echo '```'; } > body.md
+          { echo "HTTP $CODE"; jq -r '.items[] | "- `" + .id + "` | " + .displayName + " | parametreler: " + ([.parameters[]? | .id] | join(","))' models.json; } > body.md
           gh issue create --repo "$REPO" --title "Cursor model listesi (otomatik)" --body-file body.md
