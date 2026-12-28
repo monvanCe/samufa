@@ -1,46 +1,50 @@
 # Graph Report - samufa  (2026-12-28)
 
 ## Corpus Check
-- 79 files · ~9,491 words
+- 104 files · ~14,400 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: .mdc 5, (none) 3)
 
 ## Summary
-- 462 nodes · 591 edges · 43 communities (24 shown, 19 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.78)
+- 575 nodes · 851 edges · 47 communities (27 shown, 20 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 6 edges (avg confidence: 0.79)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `81d07535`
+- Built from commit: `9cd3935b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
+- scene-mount.ts
+- main.ts
 - rules.ts
+- vitest
 - package.json
 - steps
 - env
 - pages.yml
 - steps
 - validate.ts
-- vitest
-- compilerOptions
-- fight-keyboard.ts
-- steps
+- mount.ts
 - fight.d.ts
+- compilerOptions
+- steps
 - steps
 - list-models.yml
 - scripts
 - shared/types/central-state.d.ts
 - İş akışı
+- characters.d.ts
 - pre-commit
-- createFixedStepper
 - keyframes.d.ts
 - AGENTS.md
 - pull_request_template.md
 - Mimari (KABUL EDİLDİ — Ömer onayladı)
 - timing.d.ts
+- FightSceneMount
 - fight/types/central-state.d.ts
+- camera.d.ts
 - keyboard.d.ts
 - task.md
 - verify.md
@@ -52,147 +56,159 @@
 - README.md
 
 ## God Nodes (most connected - your core abstractions)
-1. `scripts` - 15 edges
-2. `vitest` - 15 edges
-3. `createInitialState()` - 12 edges
-4. `createFight()` - 11 edges
-5. `mountFight()` - 11 edges
-6. `compilerOptions` - 11 edges
-7. `createCentralState()` - 10 edges
-8. `advance()` - 10 edges
-9. `env` - 9 edges
-10. `validateMove()` - 9 edges
+1. `vitest` - 26 edges
+2. `mountFightScene()` - 21 edges
+3. `scripts` - 15 edges
+4. `clamp()` - 15 edges
+5. `mountFight()` - 14 edges
+6. `pixi.js` - 12 edges
+7. `createFight()` - 12 edges
+8. `createInitialState()` - 12 edges
+9. `createCentralState()` - 11 edges
+10. `lerp()` - 11 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `mount()` --calls--> `attachFightKeyboard()`  [EXTRACTED]
-  src/app/fight-keyboard.test.ts → src/app/fight-keyboard.ts
 - `run()` --calls--> `createFixedStepper()`  [EXTRACTED]
   src/app/shared/utils/clock.test.ts → src/app/shared/utils/clock.ts
-- `mountFight()` --calls--> `createFixedStepper()`  [EXTRACTED]
-  src/features/fight/services/mount.ts → src/app/shared/utils/clock.ts
 - `lerpPose()` --calls--> `lerp()`  [EXTRACTED]
   src/shared/moves/services/sample.ts → src/app/shared/utils/math.ts
-- `near()` --calls--> `createInitialState()`  [EXTRACTED]
-  src/features/fight/services/bot.test.ts → src/features/fight/services/rules.ts
+- `layoutFightButtons()` --calls--> `clamp()`  [EXTRACTED]
+  src/features/fight/components/button-layout.ts → src/app/shared/utils/math.ts
+- `applyInput()` --calls--> `clamp()`  [EXTRACTED]
+  src/features/fight/services/rules.ts → src/app/shared/utils/math.ts
+- `keepApart()` --calls--> `clamp()`  [EXTRACTED]
+  src/features/fight/services/rules.ts → src/app/shared/utils/math.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (43 total, 19 thin omitted)
+## Communities (47 total, 20 thin omitted)
 
-### Community 0 - "rules.ts"
-Cohesion: 0.09
-Nodes (31): clamp(), lerp(), createRng(), EPSILON, TUNING, createBot(), near(), createFight() (+23 more)
+### Community 0 - "scene-mount.ts"
+Cohesion: 0.07
+Nodes (31): pixi.js, ButtonCircle, FightButtonLayout, layoutFightButtons(), drawFightBackground(), lerpChannel(), drawHealthBars(), ControlState (+23 more)
 
-### Community 1 - "package.json"
+### Community 1 - "main.ts"
+Cohesion: 0.07
+Nodes (24): attachFightKeyboard(), onBlur(), onKeyDown(), onKeyUp(), publishMove(), ATTACK_KEYS, computeMove(), isFightAttackKey() (+16 more)
+
+### Community 2 - "rules.ts"
+Cohesion: 0.10
+Nodes (24): createRng(), EPSILON, TUNING, IDLE, createBot(), near(), createFight(), NONE (+16 more)
+
+### Community 3 - "vitest"
+Cohesion: 0.12
+Nodes (26): vitest, clamp(), lerp(), computeFightCamera(), INITIAL, initialFightCamera(), worldUnitScale(), BOT_SAMURAI (+18 more)
+
+### Community 4 - "package.json"
 Cohesion: 0.08
-Nodes (29): dependencies, pixi.js@^8.24.0, devDependencies, eslint@^10.17.0, @eslint/js@^10.0.1, knip@^6.59.0, lefthook@^2.3.3, @playwright/test@^1.66.1 (+21 more)
+Nodes (28): dependencies, pixi.js@^8.24.0, devDependencies, eslint@^10.17.0, @eslint/js@^10.0.1, knip@^6.59.0, lefthook@^2.3.3, @playwright/test@^1.66.1 (+20 more)
 
-### Community 2 - "steps"
+### Community 5 - "steps"
 Cohesion: 0.07
 Nodes (26): concurrency, cancel-in-progress, group, GH_TOKEN, runs-on, steps, jobs, flow (+18 more)
 
-### Community 3 - "env"
+### Community 6 - "env"
 Cohesion: 0.07
 Nodes (27): if, runs-on, steps, BODY, CURSOR_API_KEY, GH_TOKEN, LABEL, NUM (+19 more)
 
-### Community 4 - "pages.yml"
+### Community 7 - "pages.yml"
 Cohesion: 0.07
 Nodes (26): concurrency, cancel-in-progress, group, environment, runs-on, steps, name, url (+18 more)
 
-### Community 5 - "steps"
+### Community 8 - "steps"
 Cohesion: 0.08
 Nodes (25): jobs, smoke, name, on, pull_request, push, schedule, workflow_dispatch (+17 more)
 
-### Community 6 - "validate.ts"
+### Community 9 - "validate.ts"
 Cohesion: 0.17
 Nodes (19): copyPose(), eventsBetween(), lerpPose(), POSE_KEYS, samplePose(), makeMove(), poseAt(), EVENT_KINDS (+11 more)
 
-### Community 7 - "vitest"
-Cohesion: 0.14
-Nodes (8): vitest, createKeyboardTarget(), mount(), deepMerge(), isPlainObject(), createCentralState(), notify(), INITIAL_STATE
+### Community 10 - "mount.ts"
+Cohesion: 0.13
+Nodes (12): assertValidStepSeconds(), createFixedStepper(), sanitizeFrameSeconds(), run(), combineMove(), createDefaultSlice(), FightSummary, mountFight() (+4 more)
 
-### Community 8 - "compilerOptions"
-Cohesion: 0.08
-Nodes (19): compilerOptions, isolatedModules, lib, module, moduleResolution, noUncheckedIndexedAccess, paths, skipLibCheck (+11 more)
+### Community 11 - "fight.d.ts"
+Cohesion: 0.11
+Nodes (9): Fight, API, Bot, Fighter, Input, Mount, Phase, Side (+1 more)
 
-### Community 9 - "fight-keyboard.ts"
-Cohesion: 0.18
-Nodes (16): attachFightKeyboard(), onBlur(), onKeyDown(), onKeyUp(), publishMove(), ATTACK_KEYS, computeMove(), isFightAttackKey() (+8 more)
+### Community 12 - "compilerOptions"
+Cohesion: 0.11
+Nodes (18): compilerOptions, isolatedModules, lib, module, moduleResolution, noUncheckedIndexedAccess, paths, skipLibCheck (+10 more)
 
-### Community 10 - "steps"
+### Community 13 - "steps"
 Cohesion: 0.12
 Nodes (16): GH_TOKEN, jobs, prune, name, on, push, permissions, contents (+8 more)
 
-### Community 11 - "fight.d.ts"
-Cohesion: 0.12
-Nodes (9): Fight, API, Bot, Fighter, Input, Mount, Phase, Side (+1 more)
-
-### Community 12 - "steps"
+### Community 14 - "steps"
 Cohesion: 0.12
 Nodes (15): runs-on, steps, jobs, check, name, on, pull_request, push (+7 more)
 
-### Community 13 - "list-models.yml"
+### Community 15 - "list-models.yml"
 Cohesion: 0.13
 Nodes (14): CURSOR_API_KEY, GH_TOKEN, REPO, jobs, list, runs-on, steps, name (+6 more)
 
-### Community 14 - "scripts"
+### Community 16 - "scripts"
 Cohesion: 0.13
 Nodes (15): scripts, build, codemap, dev, format, format:check, knip, lint (+7 more)
 
-### Community 15 - "shared/types/central-state.d.ts"
+### Community 17 - "shared/types/central-state.d.ts"
 Cohesion: 0.20
 Nodes (6): CentralState, API, Listener, State, DeepPartial, Window
 
-### Community 16 - "İş akışı"
+### Community 18 - "İş akışı"
 Cohesion: 0.22
 Nodes (8): Ajan tetikleme, Akış (direktörün okuduğu), Birleşmiş dallar, Eklenenler ve bekleyenler, GitHub Pages yayını, İş akışı, Roller (etiket = rol), Smoke ekran görüntüleri ve Drive
 
-### Community 17 - "pre-commit"
+### Community 19 - "characters.d.ts"
+Cohesion: 0.22
+Nodes (8): Characters, Definition, Kind, Palette, Point, PoseParams, SkeletonInput, SkeletonTiming
+
+### Community 20 - "pre-commit"
 Cohesion: 0.25
 Nodes (7): lint, typecheck, run, pre-commit, commands, parallel, run
 
-### Community 18 - "createFixedStepper"
-Cohesion: 0.48
-Nodes (4): assertValidStepSeconds(), createFixedStepper(), sanitizeFrameSeconds(), run()
-
-### Community 19 - "keyframes.d.ts"
+### Community 21 - "keyframes.d.ts"
 Cohesion: 0.29
 Nodes (6): Moves, EventKind, Keyframe, Move, MoveEvent, Pose
 
-### Community 20 - "AGENTS.md"
+### Community 22 - "AGENTS.md"
 Cohesion: 0.40
 Nodes (3): Her zaman, Nerede ne var, Yapı
 
-### Community 21 - "pull_request_template.md"
+### Community 23 - "pull_request_template.md"
 Cohesion: 0.40
 Nodes (4): Açık sorular, Doğrulama, Ne yaptım, Neyi yapmadım
 
-### Community 22 - "Mimari (KABUL EDİLDİ — Ömer onayladı)"
+### Community 24 - "Mimari (KABUL EDİLDİ — Ömer onayladı)"
 Cohesion: 0.50
 Nodes (3): Kabul edilen kararlar, Katmanlı klasör yapısı, Mimari (KABUL EDİLDİ — Ömer onayladı)
 
-### Community 24 - "fight/types/central-state.d.ts"
+### Community 27 - "fight/types/central-state.d.ts"
 Cohesion: 0.50
 Nodes (3): CentralState, FightSlice, State
 
+### Community 28 - "camera.d.ts"
+Cohesion: 0.50
+Nodes (3): Camera, Input, State
+
 ## Knowledge Gaps
-- **19 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **20 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `vitest` connect `vitest` to `rules.ts`, `package.json`, `validate.ts`, `createFixedStepper`?**
-  _High betweenness centrality (0.086) - this node is a cross-community bridge._
+- **Why does `vitest` connect `vitest` to `scene-mount.ts`, `main.ts`, `rules.ts`, `package.json`, `validate.ts`, `mount.ts`?**
+  _High betweenness centrality (0.095) - this node is a cross-community bridge._
+- **Should `scene-mount.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.0734006734006734 - nodes in this community are weakly interconnected._
+- **Why does `pixi.js` connect `scene-mount.ts` to `main.ts`, `vitest`, `package.json`?**
+  _High betweenness centrality (0.038) - this node is a cross-community bridge._
+- **Should `main.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.07293868921775898 - nodes in this community are weakly interconnected._
+- **Why does `compilerOptions` connect `compilerOptions` to `mount.ts`?**
+  _High betweenness centrality (0.030) - this node is a cross-community bridge._
 - **Should `rules.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.0859538784067086 - nodes in this community are weakly interconnected._
-- **Why does `scripts` connect `scripts` to `package.json`?**
-  _High betweenness centrality (0.026) - this node is a cross-community bridge._
-- **Should `package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.08021390374331551 - nodes in this community are weakly interconnected._
-- **Should `steps` be split into smaller, more focused modules?**
-  _Cohesion score 0.06666666666666667 - nodes in this community are weakly interconnected._
-- **Should `env` be split into smaller, more focused modules?**
-  _Cohesion score 0.07142857142857142 - nodes in this community are weakly interconnected._
-- **Should `pages.yml` be split into smaller, more focused modules?**
-  _Cohesion score 0.07407407407407407 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.1024390243902439 - nodes in this community are weakly interconnected._
+- **Should `vitest` be split into smaller, more focused modules?**
+  _Cohesion score 0.11666666666666667 - nodes in this community are weakly interconnected._

@@ -13,16 +13,30 @@
 - `src/app/shared/utils/math.ts`: lerp, clamp
 - `src/app/shared/utils/rng.ts`: createRng
 - `src/features/editor/index.ts`
+- `src/features/fight/components/button-layout.ts`: ButtonCircle, FightButtonLayout, layoutFightButtons
+- `src/features/fight/components/draw-background.ts`: drawFightBackground
+- `src/features/fight/components/draw-health-bars.ts`: drawHealthBars
+- `src/features/fight/components/fight-controls.ts`: FightControls, createFightControls
+- `src/features/fight/components/result-overlay.ts`: ResultOverlay, createResultOverlay
 - `src/features/fight/consts/tuning.ts`: TUNING, EPSILON
 - `src/features/fight/index.ts`
+- `src/features/fight/localization/messages.ts`: FightMessages, fightMessages
 - `src/features/fight/services/bot.ts`: createBot
+- `src/features/fight/services/combine-move.ts`: combineMove
 - `src/features/fight/services/fight.ts`: createFight
 - `src/features/fight/services/mount.ts`: mountFight
 - `src/features/fight/services/rules.ts`: createInitialState, cloneState, advance
+- `src/features/fight/services/scene-mount.ts`: FightSceneMount, mountFightScene
 - `src/features/fight/types/central-state.d.ts`
 - `src/features/fight/types/fight.d.ts`
 - `src/shared/camera/index.ts`
+- `src/shared/camera/services/compute.ts`: initialFightCamera, computeFightCamera, worldUnitScale
+- `src/shared/camera/types/camera.d.ts`
+- `src/shared/characters/consts/samurai.ts`: PLAYER_SAMURAI, BOT_SAMURAI
 - `src/shared/characters/index.ts`
+- `src/shared/characters/services/draw-samurai.ts`: DrawSamuraiInput, drawSamurai
+- `src/shared/characters/services/skeleton.ts`: poseForPhase, joint, lockedSwordAngle
+- `src/shared/characters/types/characters.d.ts`
 - `src/shared/effects/index.ts`
 - `src/shared/moves/index.ts`
 - `src/shared/moves/services/sample.ts`: samplePose, eventsBetween
