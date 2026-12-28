@@ -26,16 +26,25 @@ export function fitFightZoom(
   return Math.max(MIN_ZOOM, Math.min(byWidth, byHeight));
 }
 
+function attackPulse(phase: Fight.Phase): number {
+  return phase === "attack" ? 1 : 0;
+}
+
 /** İki dövüşçüyü kadrajda tutan yumuşak takip ve yakınlaşma. */
 export function computeFightCamera(input: Camera.Input): Camera.State {
   const gapWorld = Math.abs(input.botX - input.playerX);
   const midX = (input.playerX + input.botX) / 2;
   const k = 1 - 0.06 ** (input.dt * 60);
-  const targetZoom = fitFightZoom(input.viewWidth, input.viewHeight, gapWorld, input.pxPerUnit);
-  const sway = Math.sin(performance.now() / 900) * 0.04;
+  let targetZoom = fitFightZoom(input.viewWidth, input.viewHeight, gapWorld, input.pxPerUnit);
+  targetZoom *= 1 + input.feel.deathZoom + (input.reducedMotion ? 0 : input.feel.zoomPulse);
+  targetZoom += attackPulse(input.playerPhase) * 0.04 + attackPulse(input.botPhase) * 0.03;
+  const sway = input.reducedMotion ? 0 : Math.sin(performance.now() / 900) * 0.04;
   const targetX = midX + sway;
   const targetY = -70;
-  const targetRot = clamp((input.prev.centerX - midX) * 0.0006, -0.02, 0.02);
+  const rotSway = input.reducedMotion
+    ? 0
+    : clamp((input.prev.centerX - midX) * 0.0006 + input.feel.rotPulse, -0.06, 0.06);
+  const targetRot = rotSway;
   return {
     centerX: lerp(input.prev.centerX, targetX, k),
     centerY: lerp(input.prev.centerY, targetY, k),

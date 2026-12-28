@@ -7,6 +7,7 @@ const TR: FightUi.Messages = {
   restart: "Yeniden başlat",
   win: "Kazandın",
   lose: "Kaybettin",
+  keyboardHints: "A/D yürü · J vur · R yeniden",
 };
 
 const EN: FightUi.Messages = {
@@ -18,6 +19,7 @@ const EN: FightUi.Messages = {
   restart: "Restart",
   win: "You win",
   lose: "You lose",
+  keyboardHints: "A/D walk · J attack · R restart",
 };
 
 export function fightMessages(locale: string = navigator.language): FightUi.Messages {

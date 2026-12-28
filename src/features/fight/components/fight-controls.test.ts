@@ -1,8 +1,7 @@
 import "pixi.js/events";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Circle, Container, EventBoundary, Graphics, Text } from "pixi.js";
+import { Circle, Container, EventBoundary, Graphics } from "pixi.js";
 import { createCentralState } from "@app-shared/central-state";
-import { fightMessages } from "../localization/messages";
 import { layoutFightButtons } from "./button-layout";
 import { createFightControls } from "./fight-controls";
 
@@ -28,10 +27,9 @@ function setup(): {
     },
   });
   const root = new Container();
-  const messages = fightMessages("tr");
-  const controls = createFightControls(cs, root, messages);
+  const controls = createFightControls(cs, root);
   const layout = layoutFightButtons(1280, 720);
-  controls.syncLayout(layout, messages);
+  controls.syncLayout(layout);
   const graphics = controls.container.children.filter((c): c is Graphics => c instanceof Graphics);
   const [left, right, attack, restart] = graphics as [Graphics, Graphics, Graphics, Graphics];
   return {
@@ -47,7 +45,15 @@ const press = (g: Graphics, type: string): boolean => g.emit(type, { stopPropaga
 const fight = (cs: CentralState.API): Fight => cs.getState().fight as Fight;
 
 beforeEach(() => {
-  vi.stubGlobal("window", { addEventListener: () => {}, removeEventListener: () => {} });
+  const handlers = new Map<string, () => void>();
+  vi.stubGlobal("window", {
+    addEventListener: (name: string, fn: () => void) => handlers.set(name, fn),
+    removeEventListener: (name: string) => handlers.delete(name),
+    dispatchEvent: (event: Event) => {
+      handlers.get(event.type)?.();
+      return true;
+    },
+  });
 });
 
 afterEach(() => {
@@ -122,18 +128,12 @@ describe("createFightControls", () => {
     destroy();
   });
 
-  it("etiketler olay almaz", () => {
-    const { root, destroy } = setup();
-    const texts: Text[] = [];
-    const walk = (node: Container): void => {
-      for (const child of node.children as Container[]) {
-        if (child instanceof Text) texts.push(child);
-        walk(child);
-      }
-    };
-    walk(root);
-    expect(texts.length).toBe(4);
-    for (const t of texts) expect(t.eventMode).toBe("none");
+  it("sistem touchcancel sonrası movePointer sıfır", () => {
+    const { cs, buttons, destroy } = setup();
+    press(buttons.left, "pointerdown");
+    expect(fight(cs).input.movePointer).toBe(-1);
+    window.dispatchEvent(new Event("touchcancel"));
+    expect(fight(cs).input.movePointer).toBe(0);
     destroy();
   });
 });

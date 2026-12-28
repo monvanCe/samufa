@@ -46,11 +46,18 @@ declare namespace FightUi {
     restart: string;
     win: string;
     lose: string;
+    keyboardHints: string;
+  }
+
+  interface KeyboardHints {
+    container: import("pixi.js").Container;
+    sync(screenWidth: number, screenHeight: number): void;
+    destroy(): void;
   }
 
   interface Controls {
     container: import("pixi.js").Container;
-    syncLayout(layout: ButtonLayout, messages: Messages): void;
+    syncLayout(layout: ButtonLayout): void;
     destroy(): void;
   }
 

@@ -16,9 +16,13 @@ function settle(
       viewHeight,
       playerX,
       botX,
+      playerPhase: "idle",
+      botPhase: "idle",
       pxPerUnit: PX_PER_UNIT,
       prev: camera,
       dt: 1 / 60,
+      feel: { zoomPulse: 0, rotPulse: 0, deathZoom: 0 },
+      reducedMotion: false,
     });
   }
   return camera;

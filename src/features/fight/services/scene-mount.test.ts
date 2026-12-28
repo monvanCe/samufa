@@ -60,7 +60,11 @@ function bounds(area: Circle | Rectangle): {
 
 describe("mountFightScene", () => {
   it("bir kare çizip yok olur, resize dinleyicisini bırakır", () => {
-    vi.stubGlobal("window", { addEventListener: () => {}, removeEventListener: () => {} });
+    vi.stubGlobal("window", {
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      matchMedia: () => ({ matches: false }),
+    });
     const cs = createCentralState();
     const fightMount = mountFight(cs, 2);
     const { app, listeners } = createApp(800, 600);
@@ -74,7 +78,11 @@ describe("mountFightScene", () => {
   });
 
   it("pencere küçülünce düğmelerin dokunma alanları yeni boyuta göre yeniden yerleşir", () => {
-    vi.stubGlobal("window", { addEventListener: () => {}, removeEventListener: () => {} });
+    vi.stubGlobal("window", {
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      matchMedia: () => ({ matches: false }),
+    });
     const cs = createCentralState();
     const fightMount = mountFight(cs, 2);
     const { app, resize } = createApp(1280, 720);
