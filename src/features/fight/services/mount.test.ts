@@ -77,7 +77,7 @@ describe("mountFight", () => {
         time: 5,
         playerHp: 80,
         botHp: 90,
-        input: { move: 1, attack: false },
+        input: { moveKeyboard: 1, movePointer: 0, attack: false },
         reload: false,
       },
     });
@@ -89,7 +89,7 @@ describe("mountFight", () => {
       time: 5,
       playerHp: 80,
       botHp: 90,
-      input: { move: 1, attack: false },
+      input: { moveKeyboard: 1, movePointer: 0, attack: false },
       reload: true,
     });
   });

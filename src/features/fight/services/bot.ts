@@ -19,8 +19,12 @@ export function createBot(rng: () => number): Fight.Bot {
         return { move, attack: false };
       }
       const roll = rng();
-      const attack = roll < TUNING.botAttackChance;
-      const retreat = !attack && roll < TUNING.botAttackChance + TUNING.botRetreatChance;
+      const whiff =
+        state.player.phase === "attack" && state.player.phaseTime > TUNING.hitTime + 0.04;
+      const attackBias = state.player.phase === "recover" || whiff ? 0.38 : 0;
+      const attackThreshold = TUNING.botAttackChance + attackBias;
+      const attack = roll < attackThreshold;
+      const retreat = !attack && roll < attackThreshold + TUNING.botRetreatChance;
       move = retreat ? 1 : 0;
       return { move, attack };
     },

@@ -6,7 +6,11 @@ declare namespace CentralState {
     time: number;
     playerHp: number;
     botHp: number;
-    input: Fight.Input;
+    input: {
+      moveKeyboard: -1 | 0 | 1;
+      movePointer: -1 | 0 | 1;
+      attack: boolean;
+    };
     reload: boolean;
   }
 

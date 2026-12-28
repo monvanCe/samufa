@@ -23,9 +23,9 @@ describe("createBot", () => {
   });
 
   it.each([
-    [0.59, { move: 0, attack: true }],
-    [0.84, { move: 1, attack: false }],
-    [0.86, { move: 0, attack: false }],
+    [0.35, { move: 0, attack: true }],
+    [0.62, { move: 1, attack: false }],
+    [0.84, { move: 0, attack: false }],
   ])("menzilde zar %f kararı", (roll, expected) => {
     expect(createBot(sequence(0, roll)).decide(0.1, near())).toEqual(expected);
   });

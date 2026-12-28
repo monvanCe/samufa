@@ -52,7 +52,7 @@ describe("attachFightKeyboard", () => {
         time: 0,
         playerHp: 100,
         botHp: 100,
-        input: { move: 0, attack: false },
+        input: { moveKeyboard: 0, movePointer: 0, attack: false },
         reload: false,
       },
     });
@@ -64,14 +64,14 @@ describe("attachFightKeyboard", () => {
   it("A/D ve oklar yürüme, zıt yönler birlikteyken move 0", () => {
     const cs = mount();
     target!.emit("keydown", key("a"));
-    expect(cs.getState().fight?.input.move).toBe(-1);
+    expect(cs.getState().fight?.input.moveKeyboard).toBe(-1);
     target!.emit("keydown", key("d"));
-    expect(cs.getState().fight?.input.move).toBe(0);
+    expect(cs.getState().fight?.input.moveKeyboard).toBe(0);
     target!.emit("keyup", key("a"));
-    expect(cs.getState().fight?.input.move).toBe(1);
+    expect(cs.getState().fight?.input.moveKeyboard).toBe(1);
     target!.emit("keydown", key("ArrowLeft"));
     target!.emit("keydown", key("ArrowRight"));
-    expect(cs.getState().fight?.input.move).toBe(0);
+    expect(cs.getState().fight?.input.moveKeyboard).toBe(0);
   });
 
   it("J veya boşluk saldırı, tuş tekrarı saldırı üretmez", () => {
@@ -107,9 +107,9 @@ describe("attachFightKeyboard", () => {
   it("pencere odağı kaybolunca move 0 olur", () => {
     const cs = mount();
     target!.emit("keydown", key("d"));
-    expect(cs.getState().fight?.input.move).toBe(1);
+    expect(cs.getState().fight?.input.moveKeyboard).toBe(1);
     target!.emit("blur", new Event("blur"));
-    expect(cs.getState().fight?.input.move).toBe(0);
+    expect(cs.getState().fight?.input.moveKeyboard).toBe(0);
   });
 
   it("detach dinleyicileri kaldırır", () => {

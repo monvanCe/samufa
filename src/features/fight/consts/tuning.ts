@@ -15,10 +15,10 @@ export const TUNING = {
   clashDuration: 0.3,
   clashPush: 0.5,
   recoverDuration: 0.35,
-  botThinkMin: 0.2,
-  botThinkMax: 0.5,
-  botAttackChance: 0.6,
-  botRetreatChance: 0.25,
+  botThinkMin: 0.34,
+  botThinkMax: 0.58,
+  botAttackChance: 0.5,
+  botRetreatChance: 0.28,
 } as const;
 
 /** Kayan nokta birikiminde sınırların bir adım kaymasını önler. */

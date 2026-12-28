@@ -38,5 +38,6 @@ declare namespace Fight {
   interface Mount {
     onFrame(frameSeconds: number): void;
     destroy(): void;
+    getState(): State;
   }
 }
