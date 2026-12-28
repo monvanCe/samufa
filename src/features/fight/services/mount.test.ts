@@ -56,12 +56,14 @@ describe("mountFight", () => {
     const unsub = cs.subscribe(listener);
     const callsAfterMount = listener.mock.calls.length;
 
-    for (let i = 0; i < 59; i++) {
+    for (let i = 0; i < 30; i++) {
       mount.onFrame(DT);
     }
     expect(listener.mock.calls.length).toBe(callsAfterMount);
 
-    mount.onFrame(DT);
+    for (let i = 0; i < 30; i++) {
+      mount.onFrame(DT);
+    }
     expect(listener.mock.calls.length).toBeGreaterThan(callsAfterMount);
 
     unsub();

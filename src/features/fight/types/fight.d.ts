@@ -1,6 +1,6 @@
 declare namespace Fight {
   type Side = "player" | "bot";
-  type Phase = "idle" | "move" | "attack" | "clash" | "recover" | "dead";
+  type Phase = "idle" | "move" | "attack" | "clash" | "hit" | "recover" | "dead";
 
   interface Input {
     /** Dünya yönü: -1 sol, 1 sağ. */
@@ -14,6 +14,8 @@ declare namespace Fight {
     phase: Phase;
     /** Evreye girildiğinden beri geçen saniye. */
     phaseTime: number;
+    /** Saldırının vuruş anı boşa geçtiyse true; toparlanma uzar. */
+    whiffed: boolean;
   }
 
   interface State {

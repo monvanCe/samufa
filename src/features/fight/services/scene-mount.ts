@@ -1,10 +1,16 @@
 import type { Application } from "pixi.js";
 import { Container, Graphics, Text } from "pixi.js";
-import { BOT_SAMURAI, drawSamurai, PLAYER_SAMURAI } from "@shared/characters";
+import {
+  BOT_SAMURAI,
+  drawSamurai,
+  GROUND_OFFSET_PX,
+  PLAYER_SAMURAI,
+  PX_PER_UNIT,
+} from "@shared/characters";
 import { computeFightCamera, initialFightCamera, worldUnitScale } from "@shared/camera";
 import { layoutFightButtons } from "../components/button-layout";
 import { drawFightBackground } from "../components/draw-background";
-import { drawHealthBars } from "../components/draw-health-bars";
+import { drawHealthBars, healthBarMetrics } from "../components/draw-health-bars";
 import { createFightControls } from "../components/fight-controls";
 import { createResultOverlay } from "../components/result-overlay";
 import { TUNING } from "../consts/tuning";
@@ -14,19 +20,15 @@ const SKELETON_TIMING: Characters.SkeletonTiming = {
   hitTime: TUNING.hitTime,
   clashDuration: TUNING.clashDuration,
   recoverDuration: TUNING.recoverDuration,
+  whiffRecoverDuration: TUNING.whiffRecoverDuration,
+  hitStunDuration: TUNING.hitStunDuration,
 };
-
-export interface FightSceneMount {
-  onFrame(dt: number): void;
-  onResize(): void;
-  destroy(): void;
-}
 
 export function mountFightScene(
   app: Application,
   centralState: CentralState.API,
   fightMount: Fight.Mount,
-): FightSceneMount {
+): FightUi.SceneMount {
   const messages = fightMessages();
   const layerBg = new Container();
   const layerFighters = new Container();
@@ -39,63 +41,90 @@ export function mountFightScene(
 
   const playerGfx = new Graphics();
   const botGfx = new Graphics();
-  layerFighters.addChild(playerGfx, botGfx);
+  const playerBlade = new Graphics();
+  const botBlade = new Graphics();
+  layerFighters.addChild(playerGfx, botGfx, playerBlade, botBlade);
 
   const hpGfx = new Graphics();
   const hpPlayerLabel = new Text({
     text: messages.playerLabel,
-    style: { fill: 0xf0a090, fontSize: 12 },
+    style: { fill: 0xf0a090, fontSize: 14, fontWeight: "600" },
   });
-  const hpBotLabel = new Text({ text: messages.botLabel, style: { fill: 0x90b8f0, fontSize: 12 } });
+  const hpBotLabel = new Text({
+    text: messages.botLabel,
+    style: { fill: 0x90b8f0, fontSize: 14, fontWeight: "600" },
+  });
+  hpPlayerLabel.eventMode = "none";
+  hpBotLabel.eventMode = "none";
+  hpBotLabel.anchor.set(1, 0);
   layerHud.addChild(hpGfx, hpPlayerLabel, hpBotLabel);
 
-  const result = createResultOverlay(layerHud);
+  const result = createResultOverlay(centralState, layerHud);
   const controls = createFightControls(centralState, layerHud, messages);
 
   let camera = initialFightCamera();
   let layout = layoutFightButtons(app.screen.width, app.screen.height);
-  controls.syncLayout(layout, messages);
+  let laidOutWidth = -1;
+  let laidOutHeight = -1;
+  let metrics = healthBarMetrics(app.screen.width, app.screen.height, 0);
+  let hudKey = "";
 
-  function localX(worldX: number, unit: number): number {
-    return (worldX - camera.centerX) * unit;
+  function cameraInput(dt: number, sim: Fight.State): Camera.Input {
+    return {
+      viewWidth: app.screen.width,
+      viewHeight: app.screen.height,
+      playerX: sim.player.x,
+      botX: sim.bot.x,
+      pxPerUnit: PX_PER_UNIT,
+      prev: camera,
+      dt,
+    };
   }
 
-  function syncLayout(): void {
-    layout = layoutFightButtons(app.screen.width, app.screen.height);
+  /** Boyut değiştiyse düğmeleri, barları, arka planı ve sonuç ekranını yeniden yerleştirir. */
+  function ensureLayout(): void {
+    const { width, height } = app.screen;
+    if (width === laidOutWidth && height === laidOutHeight) {
+      return;
+    }
+    laidOutWidth = width;
+    laidOutHeight = height;
+    layout = layoutFightButtons(width, height);
     controls.syncLayout(layout, messages);
-    drawFightBackground(background, app.screen.width, app.screen.height);
+    drawFightBackground(background, width, height, layout.groundY);
+    metrics = healthBarMetrics(width, height, layout.restart.r * 2 + 16);
+    hpPlayerLabel.style.fontSize = metrics.labelSize;
+    hpBotLabel.style.fontSize = metrics.labelSize;
+    hpPlayerLabel.position.set(metrics.pad, metrics.labelY);
+    hpBotLabel.position.set(width - metrics.pad, metrics.labelY);
+    hudKey = "";
   }
 
   function syncHud(slice: CentralState.FightSlice | undefined): void {
     const playerHp = slice?.playerHp ?? TUNING.maxHp;
     const botHp = slice?.botHp ?? TUNING.maxHp;
-    drawHealthBars(hpGfx, app.screen.width, playerHp, botHp);
-    const pad = Math.max(12, app.screen.width * 0.02);
-    hpPlayerLabel.position.set(pad, pad + 2);
-    hpBotLabel.position.set(app.screen.width - pad, pad + 2);
-    hpBotLabel.anchor.set(1, 0);
-    result.sync(overVisible(slice), slice?.winner ?? null, layout, messages, app.screen);
+    const key = `${playerHp}|${botHp}|${laidOutWidth}x${laidOutHeight}`;
+    if (key !== hudKey) {
+      hudKey = key;
+      drawHealthBars(hpGfx, metrics, app.screen.width, playerHp, botHp);
+    }
+    result.sync(slice?.status === "over", slice?.winner ?? null, layout, messages, app.screen);
   }
 
-  function overVisible(slice: CentralState.FightSlice | undefined): boolean {
-    return slice?.status === "over";
-  }
-
-  function bodyScale(): number {
-    return Math.min(app.screen.width / 760, app.screen.height / 440);
-  }
-
-  function paintFighters(state: Fight.State, unit: number): void {
-    const groundY = app.screen.height * 0.62;
-    const S = bodyScale();
-    layerFighters.position.set(app.screen.width / 2, groundY);
+  function paintFighters(state: Fight.State): void {
+    const scale = camera.zoom;
+    const unit = worldUnitScale(scale, PX_PER_UNIT);
+    layerFighters.position.set(app.screen.width / 2, layout.groundY);
     layerFighters.rotation = camera.rotation;
+    const baseY = -GROUND_OFFSET_PX * scale;
+    const localX = (worldX: number): number => (worldX - camera.centerX) * unit;
 
     drawSamurai({
       graphics: playerGfx,
-      screenX: localX(state.player.x, unit),
-      baseY: 0,
-      pixelScale: S,
+      bladeGraphics: playerBlade,
+      screenX: localX(state.player.x),
+      baseY,
+      pixelScale: scale,
       facing: state.player.x <= state.bot.x ? 1 : -1,
       fighter: state.player,
       moving: state.player.phase === "move",
@@ -104,9 +133,10 @@ export function mountFightScene(
     });
     drawSamurai({
       graphics: botGfx,
-      screenX: localX(state.bot.x, unit),
-      baseY: 0,
-      pixelScale: S,
+      bladeGraphics: botBlade,
+      screenX: localX(state.bot.x),
+      baseY,
+      pixelScale: scale,
       facing: state.bot.x >= state.player.x ? -1 : 1,
       fighter: state.bot,
       moving: state.bot.phase === "move",
@@ -115,30 +145,26 @@ export function mountFightScene(
     });
   }
 
-  syncLayout();
+  const onRendererResize = (): void => ensureLayout();
+  app.renderer.on("resize", onRendererResize);
+
+  ensureLayout();
+  const first = fightMount.getState();
+  camera = computeFightCamera(cameraInput(10, first));
+  paintFighters(first);
   syncHud(centralState.getState().fight);
 
   return {
     onFrame(dt: number): void {
+      ensureLayout();
       const sim = fightMount.getState();
-      camera = computeFightCamera({
-        viewWidth: app.screen.width,
-        viewHeight: app.screen.height,
-        playerX: sim.player.x,
-        botX: sim.bot.x,
-        prev: camera,
-        dt,
-      });
-      paintFighters(sim, worldUnitScale(app.screen.width, camera.zoom));
-      syncHud(centralState.getState().fight);
-    },
-
-    onResize(): void {
-      syncLayout();
+      camera = computeFightCamera(cameraInput(dt, sim));
+      paintFighters(sim);
       syncHud(centralState.getState().fight);
     },
 
     destroy(): void {
+      app.renderer.off("resize", onRendererResize);
       controls.destroy();
       result.destroy();
       layerFighters.destroy({ children: true });

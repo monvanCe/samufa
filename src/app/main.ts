@@ -11,11 +11,6 @@ const fightMount = mountFight(window.centralState, 1);
 const fightScene = mountFightScene(app, window.centralState, fightMount);
 const detachKeyboard = attachFightKeyboard(window.centralState);
 
-const onResize = (): void => {
-  fightScene.onResize();
-};
-window.addEventListener("resize", onResize);
-
 app.ticker.add((ticker) => {
   const dt = ticker.deltaMS / 1000;
   fightMount.onFrame(dt);
@@ -23,7 +18,6 @@ app.ticker.add((ticker) => {
 });
 
 window.addEventListener("beforeunload", () => {
-  window.removeEventListener("resize", onResize);
   detachKeyboard();
   fightScene.destroy();
   fightMount.destroy();

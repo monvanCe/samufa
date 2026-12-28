@@ -4,7 +4,7 @@ import { EPSILON, TUNING } from "../consts/tuning";
 type Inputs = Record<Fight.Side, Fight.Input>;
 
 function createFighter(x: number): Fight.Fighter {
-  return { x, hp: TUNING.maxHp, phase: "idle", phaseTime: 0 };
+  return { x, hp: TUNING.maxHp, phase: "idle", phaseTime: 0, whiffed: false };
 }
 
 export function createInitialState(): Fight.State {
@@ -24,16 +24,24 @@ export function cloneState(state: Fight.State): Fight.State {
 function enter(fighter: Fight.Fighter, phase: Fight.Phase): void {
   fighter.phase = phase;
   fighter.phaseTime = 0;
+  fighter.whiffed = false;
+}
+
+function recoverTime(fighter: Fight.Fighter): number {
+  return fighter.whiffed ? TUNING.whiffRecoverDuration : TUNING.recoverDuration;
 }
 
 function advancePhase(fighter: Fight.Fighter, dt: number): void {
   fighter.phaseTime += dt;
   const elapsed = fighter.phaseTime + EPSILON;
   if (fighter.phase === "attack" && elapsed >= TUNING.attackDuration) {
+    const whiffed = fighter.whiffed;
     enter(fighter, "recover");
+    fighter.whiffed = whiffed;
   } else if (
     (fighter.phase === "clash" && elapsed >= TUNING.clashDuration) ||
-    (fighter.phase === "recover" && elapsed >= TUNING.recoverDuration)
+    (fighter.phase === "hit" && elapsed >= TUNING.hitStunDuration) ||
+    (fighter.phase === "recover" && elapsed >= recoverTime(fighter))
   ) {
     enter(fighter, "idle");
   }
@@ -77,13 +85,18 @@ function reachesHit(fighter: Fight.Fighter, dt: number): boolean {
 
 function takeHit(fighter: Fight.Fighter): void {
   fighter.hp = Math.max(0, fighter.hp - TUNING.damage);
-  enter(fighter, fighter.hp === 0 ? "dead" : "recover");
+  enter(fighter, fighter.hp === 0 ? "dead" : "hit");
 }
 
 function resolveHits(player: Fight.Fighter, bot: Fight.Fighter, dt: number): void {
   const playerHits = reachesHit(player, dt);
   const botHits = reachesHit(bot, dt);
-  if ((!playerHits && !botHits) || bot.x - player.x > TUNING.reach + EPSILON) {
+  if (!playerHits && !botHits) {
+    return;
+  }
+  if (bot.x - player.x > TUNING.reach + EPSILON) {
+    player.whiffed ||= playerHits;
+    bot.whiffed ||= botHits;
     return;
   }
 

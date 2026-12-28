@@ -3,76 +3,84 @@ import { TUNING } from "../consts/tuning";
 import { createFight } from "./fight";
 
 const DT = 1 / 60;
-const IDLE: Fight.Input = { move: 0, attack: false };
+const SEEDS = Array.from({ length: 24 }, (_, i) => i + 1);
+const MAX_STEPS = 60 * 120;
+
+type Strategy = (state: Fight.State) => Fight.Input;
+
+const IDLE: Strategy = () => ({ move: 0, attack: false });
+const MASH: Strategy = () => ({ move: 0, attack: true });
+
+/**
+ * Botun hazırlığına (kılıç kalkarken geri çekil) ve boşluğuna (boşa vurunca ya da toparlanırken
+ * yaklaşıp vur) göre oynar.
+ */
+const TIMED: Strategy = (state) => {
+  const gap = state.bot.x - state.player.x;
+  const botWindingUp = state.bot.phase === "attack" && state.bot.phaseTime < TUNING.hitTime - 0.02;
+  if (botWindingUp) {
+    return { move: gap <= TUNING.reach + 0.02 && state.player.x > 0.3 ? -1 : 0, attack: false };
+  }
+  if (state.bot.whiffed) {
+    return gap <= TUNING.reach - 0.05 ? { move: 0, attack: true } : { move: 1, attack: false };
+  }
+  return { move: 0, attack: false };
+};
+
+function play(seed: number, strategy: Strategy, maxSeconds = Infinity): Fight.State {
+  const fight = createFight(seed);
+  const limit = Math.min(MAX_STEPS, Math.floor(maxSeconds / DT));
+  for (let i = 0; i < limit && fight.getState().status === "fighting"; i++) {
+    fight.step(DT, strategy(fight.getState()));
+  }
+  return fight.getState();
+}
+
+function winRate(strategy: Strategy): number {
+  const wins = SEEDS.filter((seed) => play(seed, strategy).winner === "player").length;
+  return wins / SEEDS.length;
+}
 
 describe("dövüş dengesi", () => {
-  it.each([1, 2, 3, 7, 42])("hareketsiz oyuncu ilk 5 saniyede ölmez (tohum %i)", (seed) => {
-    const fight = createFight(seed);
-    for (let i = 0; i < 300; i++) {
-      fight.step(DT, IDLE);
-    }
-    expect(fight.getState().player.hp).toBeGreaterThan(0);
-    expect(fight.getState().status).toBe("fighting");
+  it("ölçüm en az 20 tohumla yapılır", () => {
+    expect(SEEDS.length).toBeGreaterThanOrEqual(20);
   });
 
-  it("zamanında saldıran oyuncu en az bir tohumda kazanır", () => {
-    let playerWins = 0;
-    for (let seed = 1; seed <= 24; seed++) {
-      const fight = createFight(seed);
-      for (let f = 0; fight.getState().status === "fighting" && f < 5400; f++) {
-        const state = fight.getState();
-        const dist = state.bot.x - state.player.x;
-        const inRange = dist <= TUNING.reach + 0.02;
-        const botTelegraph =
-          state.bot.phase === "attack" && state.bot.phaseTime < TUNING.hitTime - 0.08;
-        const input: Fight.Input = botTelegraph
-          ? { move: -1, attack: false }
-          : inRange
-            ? { move: 0, attack: true }
-            : dist > TUNING.reach
-              ? { move: 1, attack: false }
-              : { move: 0, attack: false };
-        fight.step(DT, input);
-      }
-      if (fight.getState().winner === "player") {
-        playerWins++;
-      }
-    }
-    expect(playerWins).toBeGreaterThan(0);
+  it.each(SEEDS)("hareketsiz oyuncu ilk 10 saniyede ölmez (tohum %i)", (seed) => {
+    const state = play(seed, IDLE, 10);
+    expect(state.player.hp).toBeGreaterThan(0);
+    expect(state.status).toBe("fighting");
   });
 
-  it("zamanlı saldırı, sabit yerde saldırıya basılı kalmaktan daha hızlı kazanır", () => {
-    let mashTime = 0;
-    let skilledTime = 0;
-    const seeds = [3, 5, 7, 9, 11, 13];
-    for (const seed of seeds) {
-      const mash = createFight(seed);
-      while (mash.getState().status === "fighting") {
-        mash.step(DT, { move: 0, attack: true });
-      }
-      mashTime += mash.getState().time;
+  it("durmadan saldırıya basan oyuncu dövüşlerin en çok %40'ını kazanır", () => {
+    expect(winRate(MASH)).toBeLessThanOrEqual(0.4);
+  });
 
-      const fight = createFight(seed);
-      while (fight.getState().status === "fighting") {
-        const state = fight.getState();
-        const dist = state.bot.x - state.player.x;
-        const inRange = dist <= TUNING.reach + 0.02;
-        const botTelegraph =
-          state.bot.phase === "attack" && state.bot.phaseTime < TUNING.hitTime - 0.08;
-        fight.step(
-          DT,
-          botTelegraph
-            ? { move: -1, attack: false }
-            : inRange
-              ? { move: 0, attack: true }
-              : dist > TUNING.reach
-                ? { move: 1, attack: false }
-                : { move: 0, attack: false },
-        );
+  it("botun hazırlığına veya boşluğuna göre vuran oyuncu en az %60'ını kazanır", () => {
+    expect(winRate(TIMED)).toBeGreaterThanOrEqual(0.6);
+  });
+
+  it("zamanlı oyun durmadan basmaktan açık farkla iyidir", () => {
+    expect(winRate(TIMED) - winRate(MASH)).toBeGreaterThanOrEqual(0.4);
+  });
+
+  it("boşa giden saldırı uzun toparlanır ve bot bunu cezalandırır", () => {
+    const fight = createFight(5);
+    let whiffedRecover = 0;
+    let punished = false;
+    for (let i = 0; i < 60 * 6 && fight.getState().status === "fighting"; i++) {
+      const before = fight.getState();
+      fight.step(DT, MASH(before));
+      const after = fight.getState();
+      if (after.player.phase === "recover" && after.player.whiffed) {
+        whiffedRecover = Math.max(whiffedRecover, after.player.phaseTime);
       }
-      skilledTime += fight.getState().time;
-      expect(fight.getState().winner).toBe("player");
+      if (before.player.whiffed && after.player.hp < before.player.hp) {
+        punished = true;
+      }
     }
-    expect(skilledTime).toBeLessThan(mashTime);
+    expect(TUNING.whiffRecoverDuration).toBeGreaterThan(2 * TUNING.recoverDuration);
+    expect(whiffedRecover).toBeGreaterThan(TUNING.recoverDuration);
+    expect(punished).toBe(true);
   });
 });

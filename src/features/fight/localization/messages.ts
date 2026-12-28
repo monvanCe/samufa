@@ -1,15 +1,4 @@
-export interface FightMessages {
-  playerLabel: string;
-  botLabel: string;
-  left: string;
-  right: string;
-  attack: string;
-  restart: string;
-  win: string;
-  lose: string;
-}
-
-const TR: FightMessages = {
+const TR: FightUi.Messages = {
   playerLabel: "Oyuncu",
   botLabel: "Bot",
   left: "Sol",
@@ -20,7 +9,7 @@ const TR: FightMessages = {
   lose: "Kaybettin",
 };
 
-const EN: FightMessages = {
+const EN: FightUi.Messages = {
   playerLabel: "Player",
   botLabel: "Bot",
   left: "Left",
@@ -31,6 +20,6 @@ const EN: FightMessages = {
   lose: "You lose",
 };
 
-export function fightMessages(locale: string = navigator.language): FightMessages {
+export function fightMessages(locale: string = navigator.language): FightUi.Messages {
   return locale.toLowerCase().startsWith("en") ? EN : TR;
 }
