@@ -1,0 +1,37 @@
+name: smoke
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+permissions:
+  contents: write
+jobs:
+  smoke:
+    if: github.event_name != 'pull_request' || github.event.label.name == 'smoke'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Smoke testi
+        id: smoke
+        continue-on-error: true
+        run: npm run smoke
+      - name: Ekran görüntülerini smoke-shots dalına yaz
+        if: always()
+        run: |
+          [ -d test-results/shots ] || { echo "ekran görüntüsü yok"; exit 0; }
+          git config user.name "smoke-bot"; git config user.email "smoke-bot@users.noreply.github.com"
+          D=$(mktemp -d); cp -r test-results/shots/. "$D"/
+          echo "sonuç: ${{ steps.smoke.outcome }} (run ${{ github.run_id }}, sha ${{ github.sha }})" > "$D/RESULT.txt"
+          git checkout --orphan smoke-shots; git rm -rf . >/dev/null 2>&1 || true
+          cp -r "$D"/. .; git add -A; git commit -qm "smoke ${{ github.run_id }}"
+          git push -f origin smoke-shots
+      - name: Smoke başarısızsa işi kırmızı yap
+        if: steps.smoke.outcome == 'failure'
+        run: exit 1

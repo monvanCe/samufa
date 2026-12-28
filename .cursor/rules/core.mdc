@@ -1,9 +1,11 @@
 ---
 description: Samufa çekirdek kuralları
+globs: 
 alwaysApply: true
 ---
-- Önce `AGENTS.md` ve ilgili görev kartını oku.
-- Kapsam dışına çıkma; mimari karar gerekiyorsa PR'a soru olarak yaz.
-- Feature klasörleri arası bağımlılık yalnızca `index.ts` üzerinden.
-- Sır/anahtar commit etme.
-- Küçük, odaklı PR aç.
+- Önce AGENTS.md ve görev kartını oku. Kapsam dışına çıkma.
+- Mimari karar gerekiyorsa dur; PR açıklamasına soru olarak yaz.
+- Sır, anahtar, token, .env commit etme.
+- Playwright (npm run smoke) çalıştırma; yalnızca CI çalıştırır.
+- Bitirmeden önce: npm run verify (knip yerelde çökerse atla, CI çalıştırır).
+- Küçük, odaklı PR; açıklamada ne yaptın/yapmadın/nasıl doğrulandı.

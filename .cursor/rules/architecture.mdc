@@ -1,0 +1,9 @@
+---
+description: Feature klasör ve import sınırları
+globs: src/**/*.ts
+alwaysApply: false
+---
+- Her özellik src/features/<ad>/ altında yaşar, dışarıya yalnızca index.ts açar.
+- Başka feature'a yalnızca '../<feature>' ile bağlan; derin import yasak (ESLint zorlar).
+- shared/ hiçbir feature'a veya app'e bağlanmaz.
+- app/ yalnızca feature index.ts dosyalarını birleştirir.
