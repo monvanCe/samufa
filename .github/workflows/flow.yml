@@ -4,7 +4,7 @@ on:
     branches: [main, "cursor/**"]
 permissions:
   contents: write
-  actions: write
+  statuses: write
 concurrency:
   group: flow-${{ github.ref }}
   cancel-in-progress: true
@@ -39,8 +39,21 @@ jobs:
           [ "$(git rev-parse HEAD)" = "$GITHUB_SHA" ] && exit 0
           git push origin "HEAD:$GITHUB_REF_NAME"
           echo pushed=1 >> "$GITHUB_ENV"
-      - name: Bot commit'i için CI'ı tetikle
+      - uses: actions/setup-node@v4
+        if: env.pushed == '1' && github.ref_name != 'main'
+        with: { node-version: 22, cache: npm }
+      - name: Bot commit doğrulama (ci durumu)
         if: env.pushed == '1' && github.ref_name != 'main'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run ci.yml --ref "$GITHUB_REF_NAME"
+        run: |
+          SHA=$(git rev-parse HEAD)
+          set +e
+          npm ci
+          RC=$?
+          if [ $RC -eq 0 ]; then npm run verify; RC=$?; fi
+          set -e
+          if [ $RC -eq 0 ]; then STATE=success; DESC="verify geçti"; else STATE=failure; DESC="verify başarısız"; fi
+          gh api "repos/${{ github.repository }}/statuses/$SHA" \
+            -f state="$STATE" -f context=ci -f description="$DESC"
+          [ $RC -eq 0 ] || exit $RC
