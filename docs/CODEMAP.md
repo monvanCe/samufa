@@ -1,5 +1,6 @@
 # CODEMAP (otomatik üretilir: npm run codemap)
 
+- `src/app/fight-keyboard.ts`: FightKeyboardTarget, attachFightKeyboard
 - `src/app/main.ts`
 - `src/app/shared/central-state/index.ts`
 - `src/app/shared/central-state/services/deepMerge.ts`: deepMerge
@@ -15,7 +16,9 @@
 - `src/features/fight/index.ts`
 - `src/features/fight/services/bot.ts`: createBot
 - `src/features/fight/services/fight.ts`: createFight
+- `src/features/fight/services/mount.ts`: FightMount, mountFight
 - `src/features/fight/services/rules.ts`: createInitialState, cloneState, advance
+- `src/features/fight/types/central-state.d.ts`
 - `src/features/fight/types/fight.d.ts`
 - `src/shared/camera/index.ts`
 - `src/shared/characters/index.ts`
